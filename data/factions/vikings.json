@@ -1,0 +1,328 @@
+{
+  "id": "vikings",
+  "name": "Les Jarls de la Grande Nef",
+  "shortName": "Vikings",
+  "color": "#3a6ea5",
+  "accent": "#c9a227",
+  "description": "Explorateurs et guerriers polyvalents du Nord. Embuscade, guérilla, peur. Pas de cavalerie, pas de siège lourd, base mobile.",
+  "bonuses": [
+    "Unités polyvalentes corps-à-corps/tir",
+    "Bonus d'embuscade renforcés en forêt",
+    "Aura de peur des berserkirs",
+    "Ancrage mobile : la Grande Nef se déplace"
+  ],
+  "weaknesses": [
+    "Aucune cavalerie",
+    "Pas de siège lourd (difficile contre un château)",
+    "Bâtiments peu résistants"
+  ],
+  "anchor": "great_nef",
+  "startResources": { "food": 200, "wood": 250, "ironOre": 0, "goldOre": 0, "iron": 0, "gold": 40 },
+  "startUnits": [
+    { "defId": "thrall", "count": 5 },
+    { "defId": "bondir", "count": 2 },
+    { "defId": "ranger", "count": 1 }
+  ],
+  "units": [
+    {
+      "id": "thrall", "name": "Thrall", "role": "Ouvrier",
+      "desc": "Esclave affranchi des Jarls. Récolte et se défend mal.",
+      "cost": { "food": 50, "wood": 0, "iron": 0, "gold": 0 },
+      "pop": 1, "buildTime": 12,
+      "hp": 40, "armor": 0, "armorClass": "light",
+      "damage": 3, "damageType": "slash", "range": 1.6, "attackRate": 0.8,
+      "precision": 50, "agility": 45, "moraleMax": 50,
+      "speed": 3.1, "vision": 12, "radius": 0.4,
+      "tags": ["worker"],
+      "gather": { "rate": 0.8, "capacity": 10 },
+      "trainsAt": ["great_nef"]
+    },
+    {
+      "id": "bondir", "name": "Bondir (levée à lance)", "role": "Infanterie de base",
+      "desc": "Paysan-soldat des clans, lance et bouclier de bois.",
+      "cost": { "food": 55, "wood": 10, "iron": 0, "gold": 0 },
+      "pop": 1, "buildTime": 14,
+      "hp": 95, "armor": 2, "armorClass": "medium",
+      "damage": 10, "damageType": "pierce", "range": 2.0, "attackRate": 1.0,
+      "precision": 60, "agility": 40, "moraleMax": 75,
+      "speed": 3.0, "vision": 14, "radius": 0.45,
+      "tags": [],
+      "trainsAt": ["warrior_hall"]
+    },
+    {
+      "id": "axe_thrower", "name": "Lanceur de hache", "role": "Tirailleur polyvalent",
+      "desc": "Haches de jet puis corps à corps. Polyvalent cac/tir.",
+      "cost": { "food": 60, "wood": 15, "iron": 0, "gold": 0 },
+      "pop": 1, "buildTime": 15,
+      "hp": 85, "armor": 1, "armorClass": "light",
+      "damage": 9, "damageType": "slash", "range": 7, "attackRate": 0.7,
+      "precision": 62, "agility": 50, "moraleMax": 75,
+      "speed": 3.2, "vision": 15, "radius": 0.4,
+      "tags": ["ranged"],
+      "projectile": "axe",
+      "trainsAt": ["warrior_hall"]
+    },
+    {
+      "id": "archer", "name": "Archer nordique", "role": "Tir",
+      "desc": "Arc court des forests du Nord. Précis à moyenne portée.",
+      "cost": { "food": 50, "wood": 25, "iron": 0, "gold": 0 },
+      "pop": 1, "buildTime": 15,
+      "hp": 65, "armor": 0, "armorClass": "light",
+      "damage": 8, "damageType": "pierce", "range": 15, "attackRate": 0.6,
+      "precision": 68, "agility": 45, "moraleMax": 70,
+      "speed": 3.1, "vision": 16, "radius": 0.4,
+      "tags": ["ranged"],
+      "projectile": "arrow",
+      "trainsAt": ["warrior_hall"]
+    },
+    {
+      "id": "seaxman", "name": "Seaxman (eskirmisher)", "role": "Polyvalent cac/tir",
+      "desc": "Seax à la ceinture et javelines. Agile, harcèle puis finit au cac.",
+      "cost": { "food": 65, "wood": 10, "iron": 5, "gold": 0 },
+      "pop": 1, "buildTime": 16,
+      "hp": 90, "armor": 2, "armorClass": "medium",
+      "damage": 11, "damageType": "slash", "range": 6, "attackRate": 0.9,
+      "precision": 65, "agility": 60, "moraleMax": 80,
+      "speed": 3.4, "vision": 15, "radius": 0.4,
+      "tags": ["ranged"],
+      "projectile": "spear",
+      "trainsAt": ["warrior_hall"]
+    },
+    {
+      "id": "ranger", "name": "Éclaireur des bois", "role": "Reco / furtif",
+      "desc": "Furtif et détecteur. Les yeux de l'expédition, maître de l'embuscade.",
+      "cost": { "food": 70, "wood": 20, "iron": 0, "gold": 10 },
+      "pop": 1, "buildTime": 18,
+      "hp": 75, "armor": 1, "armorClass": "light",
+      "damage": 9, "damageType": "pierce", "range": 13, "attackRate": 0.6,
+      "precision": 72, "agility": 65, "moraleMax": 85,
+      "speed": 3.6, "vision": 22, "radius": 0.4,
+      "tags": ["ranged", "stealth", "detector"],
+      "projectile": "arrow",
+      "trainsAt": ["warrior_hall"]
+    },
+    {
+      "id": "war_hounds", "name": "Meute de guerre", "role": "Bête rapide",
+      "desc": "Chiens de guerre des clans. Rapides, harcèlent les ouvriers. Pas de cavalerie : des bêtes.",
+      "cost": { "food": 60, "wood": 0, "iron": 0, "gold": 0 },
+      "pop": 1, "buildTime": 14,
+      "hp": 70, "armor": 0, "armorClass": "beast",
+      "damage": 8, "damageType": "slash", "range": 1.5, "attackRate": 1.4,
+      "precision": 65, "agility": 70, "moraleMax": 60,
+      "speed": 4.6, "vision": 16, "radius": 0.45,
+      "tags": ["beast"],
+      "trainsAt": ["hunting_lodge"]
+    },
+    {
+      "id": "hirdman", "name": "Hirdman (épée)", "role": "Infanterie médiane",
+      "desc": "Guerrier de la hirð du Jarl. Épée, maille, bouclier. Solide et polyvalent.",
+      "cost": { "food": 75, "wood": 10, "iron": 15, "gold": 0 },
+      "pop": 2, "buildTime": 20,
+      "hp": 130, "armor": 5, "armorClass": "heavy",
+      "damage": 14, "damageType": "slash", "range": 1.8, "attackRate": 1.0,
+      "precision": 68, "agility": 35, "moraleMax": 85,
+      "speed": 2.9, "vision": 14, "radius": 0.45,
+      "tags": [],
+      "trainsAt": ["warrior_hall"]
+    },
+    {
+      "id": "pierrier", "name": "Pierrier léger", "role": "Siège léger",
+      "desc": "Petite fronde à équilibrer. Anti-bâtiment léger uniquement. Pas de siège lourd chez les Jarls.",
+      "cost": { "food": 0, "wood": 120, "iron": 20, "gold": 0 },
+      "pop": 2, "buildTime": 26,
+      "hp": 90, "armor": 2, "armorClass": "fortification",
+      "damage": 35, "damageType": "blunt", "range": 20, "attackRate": 0.12,
+      "precision": 55, "agility": 10, "moraleMax": 60,
+      "speed": 1.6, "vision": 16, "radius": 0.7,
+      "tags": ["siege"],
+      "projectile": "stone", "splash": 2.5,
+      "trainsAt": ["warrior_hall"], "requires": ["bloomery"]
+    },
+    {
+      "id": "volva", "name": "Volva (voyante)", "role": "Soutien",
+      "desc": "Voyante des Asir. Révèle les furtifs, rend du moral aux clans.",
+      "cost": { "food": 80, "wood": 0, "iron": 0, "gold": 30 },
+      "pop": 2, "buildTime": 24,
+      "hp": 70, "armor": 0, "armorClass": "light",
+      "damage": 6, "damageType": "magic", "range": 10, "attackRate": 0.4,
+      "precision": 80, "agility": 50, "moraleMax": 90,
+      "speed": 3.0, "vision": 20, "radius": 0.4,
+      "tags": ["detector", "ranged"],
+      "projectile": "magic",
+      "aura": { "type": "morale", "radius": 10, "value": 2 },
+      "trainsAt": ["shrine"]
+    },
+    {
+      "id": "huskarl", "name": "Huskarl", "role": "Élite — infanterie lourde",
+      "desc": "Garde du corps du Jarl. Hache danoise à deux mains, cotte de mailles. Moral immunisé.",
+      "cost": { "food": 100, "wood": 10, "iron": 35, "gold": 15 },
+      "pop": 3, "buildTime": 28,
+      "hp": 190, "armor": 9, "armorClass": "heavy",
+      "damage": 24, "damageType": "slash", "range": 2.0, "attackRate": 0.9,
+      "precision": 75, "agility": 25, "moraleMax": 100, "moraleImmune": true,
+      "speed": 2.7, "vision": 14, "radius": 0.5,
+      "tags": ["elite"],
+      "trainsAt": ["jarl_hall"], "requires": ["warrior_hall", "bloomery"]
+    },
+    {
+      "id": "berserkr", "name": "Berserkr", "role": "Élite — choc / peur",
+      "desc": "Fureur sacrée. Dégâts énormes, aura de peur, peu d'armure. Ne recule jamais.",
+      "cost": { "food": 110, "wood": 0, "iron": 20, "gold": 25 },
+      "pop": 3, "buildTime": 30,
+      "hp": 160, "armor": 3, "armorClass": "medium",
+      "damage": 30, "damageType": "slash", "range": 1.8, "attackRate": 1.2,
+      "precision": 70, "agility": 40, "moraleMax": 100, "moraleImmune": true,
+      "speed": 3.3, "vision": 14, "radius": 0.5,
+      "tags": ["elite", "fear"],
+      "aura": { "type": "fear", "radius": 8, "value": 3 },
+      "trainsAt": ["jarl_hall"], "requires": ["warrior_hall"]
+    },
+    {
+      "id": "valkyrie", "name": "Valkyrie", "role": "Élite — volante",
+      "desc": "Choiseuse des morts passée par la Passe. Vole, frappe en magie, exalte le moral.",
+      "cost": { "food": 120, "wood": 0, "iron": 10, "gold": 50 },
+      "pop": 3, "buildTime": 34,
+      "hp": 140, "armor": 2, "armorClass": "spirit",
+      "damage": 20, "damageType": "magic", "range": 9, "attackRate": 0.7,
+      "precision": 85, "agility": 70, "moraleMax": 100,
+      "speed": 4.2, "vision": 20, "radius": 0.5,
+      "tags": ["elite", "flying", "ranged"],
+      "projectile": "magic", "splash": 1.5,
+      "aura": { "type": "morale", "radius": 10, "value": 3 },
+      "trainsAt": ["shrine"], "requires": ["jarl_hall"]
+    },
+    {
+      "id": "jarl", "name": "Jarl (chef)", "role": "Héros",
+      "desc": "Chef de l'expédition. Aura de moral et de vitesse. Sa mort ébranle toute l'armée.",
+      "cost": { "food": 150, "wood": 0, "iron": 30, "gold": 60 },
+      "pop": 4, "buildTime": 40,
+      "hp": 320, "armor": 8, "armorClass": "heavy",
+      "damage": 28, "damageType": "slash", "range": 2.0, "attackRate": 1.0,
+      "precision": 80, "agility": 40, "moraleMax": 100, "moraleImmune": true,
+      "speed": 3.2, "vision": 18, "radius": 0.55,
+      "tags": ["hero", "elite"],
+      "aura": { "type": "morale", "radius": 14, "value": 4 },
+      "trainsAt": ["jarl_hall"], "requires": ["warrior_hall", "bloomery"]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "great_nef", "name": "La Grande Nef", "desc": "Ancrage mobile des Jarls : drakkar terrestre portant un éclat de la Passe. Se déplace lentement.",
+      "cost": { "food": 0, "wood": 0, "iron": 0, "gold": 0 },
+      "buildTime": 1,
+      "hp": 1800, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 4, "h": 6 }, "vision": 18, "popCap": 10,
+      "isAnchor": true,
+      "mobile": { "speed": 1.5, "packTime": 2 },
+      "dropoff": ["food", "wood", "ironOre", "goldOre", "iron", "gold"],
+      "trains": ["thrall"]
+    },
+    {
+      "id": "longhouse", "name": "Longhouse", "desc": "Grande maison commune. +10 population.",
+      "cost": { "food": 0, "wood": 100, "iron": 0, "gold": 0 },
+      "buildTime": 18,
+      "hp": 450, "armor": 3, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 10, "popCap": 10,
+      "tags": ["house"]
+    },
+    {
+      "id": "fishing_hut", "name": "Cabane de pêche", "desc": "Pêche en mer et en rivière. Nourriture inépuisable tant que l'eau est proche. À poser près de l'eau.",
+      "cost": { "food": 0, "wood": 110, "iron": 0, "gold": 0 },
+      "buildTime": 20,
+      "hp": 350, "armor": 2, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 12,
+      "nearWater": true,
+      "produces": { "resource": "food", "rate": 0.45 }
+    },
+    {
+      "id": "hunting_lodge", "name": "Cabane de chasse", "desc": "Chasse au gibier des forêts. Nourriture d'appoint et dressage de la meute de guerre.",
+      "cost": { "food": 0, "wood": 120, "iron": 0, "gold": 0 },
+      "buildTime": 22,
+      "hp": 400, "armor": 2, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 14,
+      "produces": { "resource": "food", "rate": 0.2 },
+      "dropoff": ["food"],
+      "trains": ["war_hounds"]
+    },
+    {
+      "id": "lumber_camp", "name": "Camp de bûcherons", "desc": "Point de dépôt du bois avancé dans les forêts.",
+      "cost": { "food": 0, "wood": 100, "iron": 0, "gold": 0 },
+      "buildTime": 16,
+      "hp": 400, "armor": 2, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 12,
+      "dropoff": ["wood"]
+    },
+    {
+      "id": "bloomery", "name": "Forge de tourbe (bas-fourneau)", "desc": "Raffine le minerai de fer en fer exploitable. 2 minerai → 1 fer.",
+      "cost": { "food": 0, "wood": 160, "iron": 0, "gold": 0 },
+      "buildTime": 26,
+      "hp": 600, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 10,
+      "refines": { "input": "ironOre", "output": "iron", "ratio": 2, "rate": 0.33 },
+      "dropoff": ["ironOre", "iron"]
+    },
+    {
+      "id": "fur_trade_post", "name": "Comptoir des fourrures", "desc": "Raffine l'or et dégage un petit revenu commercial (fourrures).",
+      "cost": { "food": 0, "wood": 170, "iron": 0, "gold": 0 },
+      "buildTime": 28,
+      "hp": 550, "armor": 3, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 10,
+      "refines": { "input": "goldOre", "output": "gold", "ratio": 2, "rate": 0.25 },
+      "produces": { "resource": "gold", "rate": 0.08 },
+      "dropoff": ["goldOre", "gold"]
+    },
+    {
+      "id": "warrior_hall", "name": "Salle des guerriers", "desc": "Caserne des clans. Forme la levée et les guerriers polyvalents.",
+      "cost": { "food": 0, "wood": 180, "iron": 0, "gold": 0 },
+      "buildTime": 26,
+      "hp": 900, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 12,
+      "trains": ["bondir", "axe_thrower", "archer", "seaxman", "ranger", "hirdman", "pierrier"]
+    },
+    {
+      "id": "watchtower", "name": "Tour de guet", "desc": "Tour de bois. Vision lointaine, flèches défensives.",
+      "cost": { "food": 0, "wood": 120, "iron": 15, "gold": 0 },
+      "buildTime": 22,
+      "hp": 700, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 22,
+      "attack": { "range": 16, "damage": 10, "damageType": "pierce", "attackRate": 0.5 },
+      "projectile": "arrow"
+    },
+    {
+      "id": "shrine", "name": "Sanctuaire des Asir", "desc": "Sanctuaire des dieux du Nord. Forme voyantes et valkyries, exalte le moral alentour.",
+      "cost": { "food": 0, "wood": 200, "iron": 20, "gold": 30 },
+      "buildTime": 32,
+      "hp": 800, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 14,
+      "requires": ["warrior_hall"],
+      "aura": { "type": "morale", "radius": 12, "value": 2 },
+      "trains": ["volva", "valkyrie"]
+    },
+    {
+      "id": "ambush_cache", "name": "Cache d'embuscade", "desc": "Terrier camouflé. Les unités à proximité gagnent la furtivité (embuscade).",
+      "cost": { "food": 0, "wood": 130, "iron": 0, "gold": 10 },
+      "buildTime": 20,
+      "hp": 400, "armor": 2, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 12,
+      "requires": ["warrior_hall"],
+      "aura": { "type": "stealth", "radius": 7, "value": 1 }
+    },
+    {
+      "id": "jarl_hall", "name": "Salle du Jarl", "desc": "Grande salle du chef. Forme les élites : huskarls, berserkirs, Jarl.",
+      "cost": { "food": 0, "wood": 250, "iron": 40, "gold": 30 },
+      "buildTime": 36,
+      "hp": 1100, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 4 }, "vision": 14,
+      "requires": ["warrior_hall", "bloomery"],
+      "trains": ["huskarl", "berserkr", "jarl"]
+    },
+    {
+      "id": "palisade", "name": "Palissade", "desc": "Mur de bois rustique. Segment de 1 tuile.",
+      "cost": { "food": 0, "wood": 15, "iron": 0, "gold": 0 },
+      "buildTime": 6,
+      "hp": 400, "armor": 3, "armorClass": "fortification",
+      "footprint": { "w": 1, "h": 1 }, "vision": 6,
+      "tags": ["wall"]
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "id": "kingdom",
+  "name": "Le Royaume des Marches",
+  "shortName": "Royaume",
+  "color": "#2e6b34",
+  "accent": "#d8d8d8",
+  "description": "Hommes d'armes, mercenaires, levée de paysans, grands archers, arbalétriers, piquiers lourds, chevaliers lourds. Meilleures stats pures du jeu, mais mobilité faible et entretien coûteux (upkeep).",
+  "bonuses": [
+    "Meilleures unités et bâtiments en statistiques pures",
+    "Grands archers et arbalétriers d'élite",
+    "Chevaliers lourds : la meilleure cavalerie du jeu",
+    "Bâtiments les plus résistants (château, murs de pierre)"
+  ],
+  "weaknesses": [
+    "Mécanique d'entretien : chaque unité militaire consomme de l'or/minute",
+    "Mobilité faible (unités lentes)",
+    "Dépendant de l'or raffiné pour entretenir l'armée"
+  ],
+  "anchor": "castle",
+  "startResources": { "food": 200, "wood": 250, "ironOre": 0, "goldOre": 0, "iron": 0, "gold": 80 },
+  "startUnits": [
+    { "defId": "serf", "count": 5 },
+    { "defId": "levy", "count": 2 },
+    { "defId": "man_at_arms", "count": 1 }
+  ],
+  "units": [
+    {
+      "id": "serf", "name": "Serf (paysan)", "role": "Ouvrier",
+      "desc": "Paysan de la couronne. Récolte pour le Roi.",
+      "cost": { "food": 50, "wood": 0, "iron": 0, "gold": 0 },
+      "pop": 1, "buildTime": 12,
+      "hp": 40, "armor": 0, "armorClass": "light",
+      "damage": 3, "damageType": "blunt", "range": 1.6, "attackRate": 0.8,
+      "precision": 50, "agility": 40, "moraleMax": 55,
+      "speed": 2.9, "vision": 12, "radius": 0.4,
+      "tags": ["worker"],
+      "gather": { "rate": 0.8, "capacity": 10 },
+      "trainsAt": ["castle"]
+    },
+    {
+      "id": "levy", "name": "Levée de paysans (fourches)", "role": "Masse bon marché",
+      "desc": "Levée en masse armée de fourches. Très faibles stats, très bon marché.",
+      "cost": { "food": 35, "wood": 0, "iron": 0, "gold": 0 },
+      "upkeep": { "gold": 0.1, "food": 0 },
+      "pop": 1, "buildTime": 10,
+      "hp": 65, "armor": 0, "armorClass": "light",
+      "damage": 6, "damageType": "pierce", "range": 1.8, "attackRate": 0.9,
+      "precision": 50, "agility": 35, "moraleMax": 45,
+      "speed": 2.8, "vision": 12, "radius": 0.45,
+      "tags": [],
+      "trainsAt": ["barracks"]
+    },
+    {
+      "id": "man_at_arms", "name": "Homme d'armes", "role": "Infanterie médiane",
+      "desc": "Soldat de métier de la couronne. Équipement correct, discipline.",
+      "cost": { "food": 70, "wood": 10, "iron": 10, "gold": 5 },
+      "upkeep": { "gold": 0.3, "food": 0 },
+      "pop": 2, "buildTime": 18,
+      "hp": 130, "armor": 5, "armorClass": "heavy",
+      "damage": 13, "damageType": "slash", "range": 1.8, "attackRate": 1.0,
+      "precision": 65, "agility": 30, "moraleMax": 75,
+      "speed": 2.7, "vision": 14, "radius": 0.45,
+      "tags": [],
+      "trainsAt": ["barracks"]
+    },
+    {
+      "id": "longbowman", "name": "Grand archer (longbow)", "role": "Tir d'élite",
+      "desc": "Le meilleur archer du jeu. Longbow gallois, cadence et portée supérieures.",
+      "cost": { "food": 70, "wood": 35, "iron": 5, "gold": 10 },
+      "upkeep": { "gold": 0.3, "food": 0 },
+      "pop": 2, "buildTime": 20,
+      "hp": 75, "armor": 1, "armorClass": "medium",
+      "damage": 10, "damageType": "pierce", "range": 17, "attackRate": 0.7,
+      "precision": 75, "agility": 45, "moraleMax": 75,
+      "speed": 2.9, "vision": 17, "radius": 0.4,
+      "tags": ["ranged"],
+      "projectile": "arrow",
+      "trainsAt": ["archery_range"]
+    },
+    {
+      "id": "crossbowman", "name": "Arbalétrier", "role": "Tir anti-armure",
+      "desc": "Arbalète lourde. Perçe les armures (pierce), recharge lente.",
+      "cost": { "food": 65, "wood": 30, "iron": 15, "gold": 10 },
+      "upkeep": { "gold": 0.3, "food": 0 },
+      "pop": 2, "buildTime": 22,
+      "hp": 80, "armor": 2, "armorClass": "medium",
+      "damage": 16, "damageType": "pierce", "range": 16, "attackRate": 0.35,
+      "precision": 72, "agility": 35, "moraleMax": 70,
+      "speed": 2.7, "vision": 16, "radius": 0.45,
+      "tags": ["ranged"],
+      "projectile": "bolt",
+      "trainsAt": ["archery_range"]
+    },
+    {
+      "id": "pikeman", "name": "Piquier lourd", "role": "Anti-cavalerie",
+      "desc": "Pique de 5 mètres, armure correcte. En position (brace), annule les charges de cavalerie.",
+      "cost": { "food": 75, "wood": 20, "iron": 15, "gold": 5 },
+      "upkeep": { "gold": 0.3, "food": 0 },
+      "pop": 2, "buildTime": 20,
+      "hp": 140, "armor": 5, "armorClass": "heavy",
+      "damage": 12, "damageType": "pierce", "range": 2.6, "attackRate": 0.8,
+      "precision": 62, "agility": 25, "moraleMax": 80,
+      "speed": 2.5, "vision": 14, "radius": 0.5,
+      "tags": ["brace"],
+      "trainsAt": ["barracks"]
+    },
+    {
+      "id": "light_cavalry", "name": "Éclaireur à cheval", "role": "Reco",
+      "desc": "Cavalerie légère des routes du royaume. Rapide, vision large.",
+      "cost": { "food": 80, "wood": 0, "iron": 5, "gold": 15 },
+      "upkeep": { "gold": 0.4, "food": 0 },
+      "pop": 2, "buildTime": 18,
+      "hp": 120, "armor": 2, "armorClass": "medium",
+      "damage": 10, "damageType": "slash", "range": 1.8, "attackRate": 1.0,
+      "precision": 62, "agility": 60, "moraleMax": 65,
+      "speed": 5.8, "vision": 20, "radius": 0.6,
+      "tags": ["cavalry"],
+      "trainsAt": ["stable"]
+    },
+    {
+      "id": "chaplain", "name": "Aumônier", "role": "Soutien",
+      "desc": "Prêtre de campagne. Rend du moral de zone aux troupes.",
+      "cost": { "food": 70, "wood": 0, "iron": 0, "gold": 25 },
+      "upkeep": { "gold": 0.2, "food": 0 },
+      "pop": 2, "buildTime": 20,
+      "hp": 70, "armor": 1, "armorClass": "light",
+      "damage": 5, "damageType": "blunt", "range": 1.6, "attackRate": 0.7,
+      "precision": 60, "agility": 40, "moraleMax": 90,
+      "speed": 2.9, "vision": 14, "radius": 0.4,
+      "tags": [],
+      "aura": { "type": "morale", "radius": 10, "value": 3 },
+      "trainsAt": ["chapel"]
+    },
+    {
+      "id": "military_engineer", "name": "Ingénieur militaire", "role": "Ouvrier avancé",
+      "desc": "Ingénieur des sièges. Construit et répare deux fois plus vite.",
+      "cost": { "food": 80, "wood": 20, "iron": 10, "gold": 15 },
+      "upkeep": { "gold": 0.2, "food": 0 },
+      "pop": 1, "buildTime": 20,
+      "hp": 55, "armor": 1, "armorClass": "light",
+      "damage": 4, "damageType": "blunt", "range": 1.6, "attackRate": 0.8,
+      "precision": 55, "agility": 45, "moraleMax": 65,
+      "speed": 3.0, "vision": 13, "radius": 0.4,
+      "tags": ["worker"],
+      "gather": { "rate": 0.9, "capacity": 12 },
+      "buildSpeed": 2, "repair": true,
+      "trainsAt": ["barracks"], "requires": ["blast_furnace"]
+    },
+    {
+      "id": "heavy_knight", "name": "Chevalier lourd", "role": "Élite — cavalerie",
+      "desc": "La meilleure cavalerie du jeu. Armure complète, charge dévastatrice. Entretien élevé.",
+      "cost": { "food": 120, "wood": 0, "iron": 40, "gold": 40 },
+      "upkeep": { "gold": 1.0, "food": 0 },
+      "pop": 4, "buildTime": 32,
+      "hp": 260, "armor": 10, "armorClass": "heavy",
+      "damage": 26, "damageType": "slash", "range": 2.0, "attackRate": 0.95,
+      "precision": 75, "agility": 35, "moraleMax": 90,
+      "speed": 5.2, "vision": 16, "radius": 0.65,
+      "tags": ["elite", "cavalry"],
+      "trainsAt": ["stable"], "requires": ["barracks", "blast_furnace"]
+    },
+    {
+      "id": "mercenary", "name": "Mercenaire (compagnie franche)", "role": "Élite — mercenaire",
+      "desc": "Compagnie franche. Coût en or uniquement, stats élevées, entretien lourd.",
+      "cost": { "food": 0, "wood": 0, "iron": 10, "gold": 90 },
+      "upkeep": { "gold": 1.2, "food": 0 },
+      "pop": 3, "buildTime": 26,
+      "hp": 190, "armor": 7, "armorClass": "heavy",
+      "damage": 22, "damageType": "slash", "range": 1.9, "attackRate": 1.1,
+      "precision": 72, "agility": 45, "moraleMax": 70,
+      "speed": 3.1, "vision": 15, "radius": 0.5,
+      "tags": ["elite"],
+      "trainsAt": ["mercenary_market"], "requires": ["royal_mint"]
+    },
+    {
+      "id": "mangonel", "name": "Mangonneau", "role": "Siège",
+      "desc": "Engine de siège à contrepoids. Dégâts contondants massifs contre fortifications.",
+      "cost": { "food": 0, "wood": 220, "iron": 60, "gold": 30 },
+      "upkeep": { "gold": 0.5, "food": 0 },
+      "pop": 4, "buildTime": 42,
+      "hp": 170, "armor": 3, "armorClass": "fortification",
+      "damage": 110, "damageType": "blunt", "range": 25, "attackRate": 0.09,
+      "precision": 62, "agility": 5, "moraleMax": 60,
+      "speed": 1.2, "vision": 18, "radius": 0.9,
+      "tags": ["siege"],
+      "projectile": "stone", "splash": 3.5,
+      "trainsAt": ["siege_workshop"], "requires": ["blast_furnace"]
+    },
+    {
+      "id": "marshal", "name": "Connétable (maréchal)", "role": "Héros",
+      "desc": "Maréchal de la couronne. Aura de moral, commande les compagnies. Sa mort ébranle l'armée.",
+      "cost": { "food": 140, "wood": 0, "iron": 30, "gold": 70 },
+      "upkeep": { "gold": 0.8, "food": 0 },
+      "pop": 4, "buildTime": 40,
+      "hp": 340, "armor": 9, "armorClass": "heavy",
+      "damage": 30, "damageType": "slash", "range": 2.0, "attackRate": 1.0,
+      "precision": 80, "agility": 35, "moraleMax": 100, "moraleImmune": true,
+      "speed": 3.4, "vision": 18, "radius": 0.6,
+      "tags": ["hero", "elite", "cavalry"],
+      "aura": { "type": "morale", "radius": 14, "value": 4 },
+      "trainsAt": ["mercenary_market"], "requires": ["barracks", "royal_mint"]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "castle", "name": "Le Château-Ancre", "desc": "Ancrage statique du Royaume : château de pierre bâti autour de l'éclat de la Passe. Le bâtiment le plus résistant du jeu.",
+      "cost": { "food": 0, "wood": 0, "iron": 0, "gold": 0 },
+      "buildTime": 1,
+      "hp": 3500, "armor": 9, "armorClass": "fortification",
+      "footprint": { "w": 6, "h": 6 }, "vision": 20, "popCap": 10,
+      "isAnchor": true,
+      "dropoff": ["food", "wood", "ironOre", "goldOre", "iron", "gold"],
+      "trains": ["serf"],
+      "attack": { "range": 15, "damage": 14, "damageType": "pierce", "attackRate": 0.4 },
+      "projectile": "arrow"
+    },
+    {
+      "id": "farm", "name": "Ferme de blé", "desc": "Ferme céréalière. Nourriture fiable et régulière.",
+      "cost": { "food": 0, "wood": 120, "iron": 0, "gold": 0 },
+      "buildTime": 20,
+      "hp": 400, "armor": 3, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 10,
+      "produces": { "resource": "food", "rate": 0.45 }
+    },
+    {
+      "id": "manor", "name": "Manoir", "desc": "Demeure seigneuriale. +10 population.",
+      "cost": { "food": 0, "wood": 110, "iron": 0, "gold": 0 },
+      "buildTime": 18,
+      "hp": 500, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 10, "popCap": 10,
+      "tags": ["house"]
+    },
+    {
+      "id": "lumber_camp", "name": "Camp de bûcherons", "desc": "Point de dépôt du bois avancé.",
+      "cost": { "food": 0, "wood": 100, "iron": 0, "gold": 0 },
+      "buildTime": 16,
+      "hp": 450, "armor": 3, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 12,
+      "dropoff": ["wood"]
+    },
+    {
+      "id": "blast_furnace", "name": "Haut fourneau", "desc": "Le meilleur raffinage du fer du jeu (2 minerai → 1 fer, cadence rapide).",
+      "cost": { "food": 0, "wood": 180, "iron": 0, "gold": 20 },
+      "buildTime": 28,
+      "hp": 750, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 10,
+      "refines": { "input": "ironOre", "output": "iron", "ratio": 2, "rate": 0.5 },
+      "dropoff": ["ironOre", "iron"]
+    },
+    {
+      "id": "royal_mint", "name": "Hôtel des Monnaies royal", "desc": "Raffine l'or (2 minerai → 1 or) et frappe monnaie (léger revenu).",
+      "cost": { "food": 0, "wood": 190, "iron": 0, "gold": 30 },
+      "buildTime": 30,
+      "hp": 700, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 10,
+      "refines": { "input": "goldOre", "output": "gold", "ratio": 2, "rate": 0.35 },
+      "produces": { "resource": "gold", "rate": 0.05 },
+      "dropoff": ["goldOre", "gold"]
+    },
+    {
+      "id": "barracks", "name": "Caserne", "desc": "Caserne royale. Forme levée, hommes d'armes, piquiers, ingénieurs.",
+      "cost": { "food": 0, "wood": 190, "iron": 0, "gold": 0 },
+      "buildTime": 26,
+      "hp": 1000, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 12,
+      "trains": ["levy", "man_at_arms", "pikeman", "military_engineer"]
+    },
+    {
+      "id": "archery_range", "name": "Champ de tir", "desc": "Forme les grands archers et arbalétriers.",
+      "cost": { "food": 0, "wood": 180, "iron": 10, "gold": 0 },
+      "buildTime": 26,
+      "hp": 850, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 12,
+      "requires": ["barracks"],
+      "trains": ["longbowman", "crossbowman"]
+    },
+    {
+      "id": "stable", "name": "Écurie", "desc": "Écurie royale. Forme cavalerie légère et chevaliers lourds.",
+      "cost": { "food": 0, "wood": 200, "iron": 20, "gold": 20 },
+      "buildTime": 30,
+      "hp": 900, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 12,
+      "requires": ["barracks"],
+      "trains": ["light_cavalry", "heavy_knight"]
+    },
+    {
+      "id": "siege_workshop", "name": "Atelier de siège", "desc": "Construit les mangonneaux.",
+      "cost": { "food": 0, "wood": 250, "iron": 50, "gold": 30 },
+      "buildTime": 38,
+      "hp": 950, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 12,
+      "requires": ["blast_furnace"],
+      "trains": ["mangonel"]
+    },
+    {
+      "id": "chapel", "name": "Chapelle", "desc": "Chapelle de campagne. Aura de moral, forme les aumôniers.",
+      "cost": { "food": 0, "wood": 170, "iron": 0, "gold": 30 },
+      "buildTime": 26,
+      "hp": 700, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 3 }, "vision": 12,
+      "requires": ["barracks"],
+      "aura": { "type": "morale", "radius": 12, "value": 2 },
+      "trains": ["chaplain"]
+    },
+    {
+      "id": "mercenary_market", "name": "Marché aux mercenaires", "desc": "Engage les compagnies franches et le Connétable.",
+      "cost": { "food": 0, "wood": 220, "iron": 20, "gold": 60 },
+      "buildTime": 34,
+      "hp": 850, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 12,
+      "requires": ["royal_mint"],
+      "trains": ["mercenary", "marshal"]
+    },
+    {
+      "id": "stone_tower", "name": "Tour de pierre", "desc": "Tour de guet de pierre. Très résistante, flèches défensives.",
+      "cost": { "food": 0, "wood": 60, "iron": 30, "gold": 10 },
+      "buildTime": 26,
+      "hp": 1200, "armor": 8, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 22,
+      "attack": { "range": 18, "damage": 13, "damageType": "pierce", "attackRate": 0.5 },
+      "projectile": "arrow"
+    },
+    {
+      "id": "stone_wall", "name": "Mur de pierre", "desc": "Segment de mur de pierre. 1 tuile. Le plus résistant du jeu.",
+      "cost": { "food": 0, "wood": 10, "iron": 10, "gold": 0 },
+      "buildTime": 9,
+      "hp": 1400, "armor": 10, "armorClass": "fortification",
+      "footprint": { "w": 1, "h": 1 }, "vision": 6,
+      "tags": ["wall"]
+    }
+  ]
+}

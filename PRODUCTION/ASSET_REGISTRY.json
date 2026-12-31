@@ -1,0 +1,2809 @@
+{
+  "version": 1,
+  "updated": "2026-12-30 phase 4 lot 3 livree — catalogue complet",
+  "source": "production-v2/catalogue.json (107 items)",
+  "statusLegend": {
+    "concept": "reference artistic identified (planche art/*.png)",
+    "mesh": "hierarchical mesh with named pivots integrated",
+    "materials": "PBR-ish materials + textures",
+    "rig": "animation rig (procedural clips)",
+    "anim": "animations integrated (idle/walk/attack/death...)",
+    "lod": "3 LOD levels with hysteresis",
+    "integrated": "visible in game",
+    "visualTest": "capture proof at 3 distances",
+    "functionalTest": "node/CDP test proof",
+    "perf": "measured within budget",
+    "_na": "sans objet par nature (ex. rig/anim pour un mur ou un bâtiment statique sans parties animées) — ajouté phase 4 lot 1"
+  },
+  "statusValues": [
+    "todo",
+    "in_progress",
+    "done",
+    "blocked",
+    "na"
+  ],
+  "items": [
+    {
+      "code": "J11",
+      "key": "vikings/units/thrall",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Thrall",
+      "art": "art/J1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J12",
+      "key": "vikings/units/bondir",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Bondir (levée à lance)",
+      "art": "art/J1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J13",
+      "key": "vikings/units/axe_thrower",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Lanceur de hache",
+      "art": "art/J1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J14",
+      "key": "vikings/units/archer",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Archer nordique",
+      "art": "art/J1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J15",
+      "key": "vikings/units/seaxman",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Seaxman (tirailleur)",
+      "art": "art/J1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J16",
+      "key": "vikings/units/ranger",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Éclaireur des bois",
+      "art": "art/J1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J17",
+      "key": "vikings/units/war_hounds",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Meute de guerre",
+      "art": "art/J1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J18",
+      "key": "vikings/units/hirdman",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Hirdman (épée)",
+      "art": "art/J1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J19",
+      "key": "vikings/units/pierrier",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Pierrier léger",
+      "art": "art/J1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J21",
+      "key": "vikings/units/volva",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Volva (voyante)",
+      "art": "art/J2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J22",
+      "key": "vikings/units/huskarl",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Huskarl",
+      "art": "art/J2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J23",
+      "key": "vikings/units/berserkr",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Berserkr",
+      "art": "art/J2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J24",
+      "key": "vikings/units/valkyrie",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Valkyrie",
+      "art": "art/J2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J25",
+      "key": "vikings/units/jarl",
+      "faction": "vikings",
+      "kind": "units",
+      "name": "Jarl (chef)",
+      "art": "art/J2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J26",
+      "key": "vikings/buildings/great_nef",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "La Grande Nef",
+      "art": "art/J2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J27",
+      "key": "vikings/buildings/longhouse",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Maison longue",
+      "art": "art/J2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J28",
+      "key": "vikings/buildings/fishing_hut",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Cabane de pêche",
+      "art": "art/J2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J29",
+      "key": "vikings/buildings/hunting_lodge",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Cabane de chasse",
+      "art": "art/J2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J31",
+      "key": "vikings/buildings/lumber_camp",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Camp de bûcherons",
+      "art": "art/J3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J32",
+      "key": "vikings/buildings/bloomery",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Forge de tourbe (bas-fourneau)",
+      "art": "art/J3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J33",
+      "key": "vikings/buildings/fur_trade_post",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Comptoir des fourrures",
+      "art": "art/J3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J34",
+      "key": "vikings/buildings/warrior_hall",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Salle des guerriers",
+      "art": "art/J3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J35",
+      "key": "vikings/buildings/watchtower",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Tour de guet",
+      "art": "art/J3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J36",
+      "key": "vikings/buildings/shrine",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Sanctuaire des Asir",
+      "art": "art/J3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J37",
+      "key": "vikings/buildings/ambush_cache",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Cache d'embuscade",
+      "art": "art/J3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J38",
+      "key": "vikings/buildings/jarl_hall",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Salle du Jarl",
+      "art": "art/J3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "J39",
+      "key": "vikings/buildings/palisade",
+      "faction": "vikings",
+      "kind": "buildings",
+      "name": "Palissade",
+      "art": "art/J3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R11",
+      "key": "kingdom/units/serf",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Serf (paysan)",
+      "art": "art/R1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R12",
+      "key": "kingdom/units/levy",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Levée de paysans (fourches)",
+      "art": "art/R1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R13",
+      "key": "kingdom/units/man_at_arms",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Homme d'armes",
+      "art": "art/R1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R14",
+      "key": "kingdom/units/longbowman",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Grand archer (longbow)",
+      "art": "art/R1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": "vertical-slice",
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "done",
+        "perf": "todo"
+      },
+      "notes": "Rig humanoïde src/render/rigs/humanoid.js + sliceUnits.js (marche indexée distance, attaque par arme). Preuves : shots/s1-* (serveur de build 2026-12-29, 0 erreur console). Reste : LOD, perf, effets rapprochés à vérifier."
+    },
+    {
+      "code": "R15",
+      "key": "kingdom/units/crossbowman",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Arbalétrier",
+      "art": "art/R1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R16",
+      "key": "kingdom/units/pikeman",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Piquier lourd",
+      "art": "art/R1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": "vertical-slice",
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "done",
+        "perf": "todo"
+      },
+      "notes": "Rig humanoïde src/render/rigs/humanoid.js + sliceUnits.js (marche indexée distance, attaque par arme). Preuves : shots/s1-* (serveur de build 2026-12-29, 0 erreur console). Reste : LOD, perf, effets rapprochés à vérifier."
+    },
+    {
+      "code": "R17",
+      "key": "kingdom/units/light_cavalry",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Éclaireur à cheval",
+      "art": "art/R1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R18",
+      "key": "kingdom/units/chaplain",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Aumônier",
+      "art": "art/R1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R19",
+      "key": "kingdom/units/military_engineer",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Ingénieur militaire",
+      "art": "art/R1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R21",
+      "key": "kingdom/units/heavy_knight",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Chevalier lourd",
+      "art": "art/R2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": "vertical-slice",
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "done",
+        "perf": "todo"
+      },
+      "notes": "Rig articulé src/render/rigs/knight.js (galop indexé distance, idle, attaque). Preuves : shots/k1-*, k2-* (serveur de build 2026-12-29, 0 erreur console). Reste : LOD, perf mesurée, mort articulée."
+    },
+    {
+      "code": "R22",
+      "key": "kingdom/units/mercenary",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Mercenaire (compagnie franche)",
+      "art": "art/R2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R23",
+      "key": "kingdom/units/mangonel",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Mangonneau",
+      "art": "art/R2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": "Lot 1 phase 4 (agent siege) : rigs/siegeEngines.js buildMangonel — contrepoids en rainure, chorégraphie de tir complète, roues indexées distance. Captures lot1-2/3/4/5. functionalTest partial : tir déclenché sans erreur, synchronisme projectile à valider. lod/perf à faire."
+    },
+    {
+      "code": "R24",
+      "key": "kingdom/units/marshal",
+      "faction": "kingdom",
+      "kind": "units",
+      "name": "Connétable (maréchal)",
+      "art": "art/R2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R25",
+      "key": "kingdom/buildings/castle",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Le Château-Ancre",
+      "art": "art/R2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": "Lot 1 phase 4 (agent anchors) : rigs/anchorBuildings.js buildCastle — 546 meshes, 9,4x9,4 m, 8,4 m ; courtine crénelée, tours ardoise, donjon à machicoulis, pont-levis, bannières tour blanche animées au vent. rig.animate câblé entities.js (rig:true vérifié en partie). Captures lot1b-1/2. Perf draw calls à mesurer (phase 8)."
+    },
+    {
+      "code": "R26",
+      "key": "kingdom/buildings/farm",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Ferme de blé",
+      "art": "art/R2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R27",
+      "key": "kingdom/buildings/manor",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Manoir",
+      "art": "art/R2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R28",
+      "key": "kingdom/buildings/lumber_camp",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Camp de bûcherons",
+      "art": "art/R2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R29",
+      "key": "kingdom/buildings/blast_furnace",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Haut fourneau",
+      "art": "art/R2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R31",
+      "key": "kingdom/buildings/royal_mint",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Hôtel des Monnaies royal",
+      "art": "art/R3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R32",
+      "key": "kingdom/buildings/barracks",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Caserne",
+      "art": "art/R3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R33",
+      "key": "kingdom/buildings/archery_range",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Champ de tir",
+      "art": "art/R3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R34",
+      "key": "kingdom/buildings/stable",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Écurie",
+      "art": "art/R3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R35",
+      "key": "kingdom/buildings/siege_workshop",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Atelier de siège",
+      "art": "art/R3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R36",
+      "key": "kingdom/buildings/chapel",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Chapelle",
+      "art": "art/R3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R37",
+      "key": "kingdom/buildings/mercenary_market",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Marché aux mercenaires",
+      "art": "art/R3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R38",
+      "key": "kingdom/buildings/stone_tower",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Tour de pierre",
+      "art": "art/R3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "R39",
+      "key": "kingdom/buildings/stone_wall",
+      "faction": "kingdom",
+      "kind": "buildings",
+      "name": "Mur de pierre",
+      "art": "art/R3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "na",
+        "anim": "na",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "done",
+        "perf": "todo"
+      },
+      "notes": "Lot 1 phase 4 (intégrateur) : fortification DESTRUCTIBLE — éléments taggés damageTier (corniche/merlons), ruine progressive 75/50/25 % (disparition, affaissement, assombrissement), débris révélés, fumée/braises (main.js updateBuildingDamageFx). Captures dbgwall-0..4 (intact→détruit). functionalTest done : ruine + destruction validées visuellement."
+    },
+    {
+      "code": "E11",
+      "key": "empire/units/peasant",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Paysan-ouvrier",
+      "art": "art/E1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E12",
+      "key": "empire/units/conscript",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Conscrit à lance",
+      "art": "art/E1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": "vertical-slice",
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "done",
+        "perf": "todo"
+      },
+      "notes": "Rig humanoïde src/render/rigs/humanoid.js + sliceUnits.js (marche indexée distance, attaque par arme). Preuves : shots/s1-* (serveur de build 2026-12-29, 0 erreur console). Reste : LOD, perf, effets rapprochés à vérifier."
+    },
+    {
+      "code": "E13",
+      "key": "empire/units/levy_archer",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Archer de levée",
+      "art": "art/E1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E14",
+      "key": "empire/units/horse_scout",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Éclaireur à cheval",
+      "art": "art/E1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E15",
+      "key": "empire/units/engineer",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Ingénieur",
+      "art": "art/E1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E16",
+      "key": "empire/units/fire_lancer",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Lancier du Feu",
+      "art": "art/E1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": "vertical-slice",
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "done",
+        "perf": "todo"
+      },
+      "notes": "Rig humanoïde src/render/rigs/humanoid.js + sliceUnits.js (marche indexée distance, attaque par arme). Preuves : shots/s1-* (serveur de build 2026-12-29, 0 erreur console). Reste : LOD, perf, effets rapprochés à vérifier."
+    },
+    {
+      "code": "E17",
+      "key": "empire/units/iron_guard",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Garde Impériale",
+      "art": "art/E1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": "Lot 1 phase 4 (agent guard) : rigs/ironGuard.js — guandao dorée à compensation de chaîne, cape au soleil animée, stance ancre de rang. Captures lot1b-5/6/7. functionalTest partial : placement+animation validés sans erreur console, pas de test de combat dédié. lod/perf à faire."
+    },
+    {
+      "code": "E18",
+      "key": "empire/units/mandarin",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Mandarin (commandant)",
+      "art": "art/E1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E19",
+      "key": "empire/units/chu_ko_nu",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Chu Ko Nu",
+      "art": "art/E1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E21",
+      "key": "empire/units/samurai",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Samouraï",
+      "art": "art/E2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E22",
+      "key": "empire/units/ninja",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Ninja",
+      "art": "art/E2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E23",
+      "key": "empire/units/trebuchet",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Trébuchet à traction",
+      "art": "art/E2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": "vertical-slice",
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": "Lot 1 phase 4 (agent siege) : buildTrebuchet — laque/or, cordes de traction springées, boulet en fronde. Captures lot1-2/4. Roues ajoutées sous la dalle (arbitrage art à trancher, réf. E23 sans roues). lod/perf à faire."
+    },
+    {
+      "code": "E24",
+      "key": "empire/units/warrior_monk",
+      "faction": "empire",
+      "kind": "units",
+      "name": "Moine guerrier",
+      "art": "art/E2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E25",
+      "key": "empire/buildings/citadel",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "La Citadelle Céleste",
+      "art": "art/E2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": "Lot 1 phase 4 (agent anchors) : buildCitadel — 723 meshes, 8,35 m ; 3 terrasses laque/or, escalier à lions, toits pagode, sphère armillaire dorée à contre-rotation, cerisiers. rig:true vérifié. Captures lot1b-3/4. Perf à mesurer."
+    },
+    {
+      "code": "E26",
+      "key": "empire/buildings/pagoda",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Pagode des registres",
+      "art": "art/E2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E27",
+      "key": "empire/buildings/rice_paddy",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Rizière",
+      "art": "art/E2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E28",
+      "key": "empire/buildings/conscript_barracks",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Caserne de levée",
+      "art": "art/E2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E29",
+      "key": "empire/buildings/archery_range",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Champ de tir impérial",
+      "art": "art/E2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E31",
+      "key": "empire/buildings/engineering_academy",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Académie d'ingénierie",
+      "art": "art/E3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E32",
+      "key": "empire/buildings/imperial_foundry",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Fonderie impériale",
+      "art": "art/E3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E33",
+      "key": "empire/buildings/imperial_mint",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Hôtel des Monnaies",
+      "art": "art/E3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E34",
+      "key": "empire/buildings/supply_post",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Poste de ravitaillement",
+      "art": "art/E3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E35",
+      "key": "empire/buildings/warehouse",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Entrepôt",
+      "art": "art/E3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E36",
+      "key": "empire/buildings/siege_workshop",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Atelier de siège",
+      "art": "art/E3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E37",
+      "key": "empire/buildings/dojo_temple",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Dojo-Temple",
+      "art": "art/E3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E38",
+      "key": "empire/buildings/watchtower",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Tour de guet",
+      "art": "art/E3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "E39",
+      "key": "empire/buildings/wall",
+      "faction": "empire",
+      "kind": "buildings",
+      "name": "Muraille",
+      "art": "art/E3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "na",
+        "anim": "na",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "done",
+        "perf": "todo"
+      },
+      "notes": "Lot 1 phase 4 (intégrateur) : même système de ruine progressive que stone_wall (branche wall partagée, isStone empire). Validé via dbg-wall.mjs sur stone_wall ; muraille empire à recapturer si besoin."
+    },
+    {
+      "code": "P11",
+      "key": "desert/units/nomad",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Nomade",
+      "art": "art/P1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P12",
+      "key": "desert/units/desert_spear",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Lancier du désert",
+      "art": "art/P1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P13",
+      "key": "desert/units/foot_archer",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Archer à pied",
+      "art": "art/P1.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P14",
+      "key": "desert/units/slinger",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Frondeur bédouin",
+      "art": "art/P1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P15",
+      "key": "desert/units/horse_archer",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Cavalier nomade (arc à cheval)",
+      "art": "art/P1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P16",
+      "key": "desert/units/camel_rider",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Chamelier",
+      "art": "art/P1.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P17",
+      "key": "desert/units/pack_camel",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Chameau de bât",
+      "art": "art/P1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P18",
+      "key": "desert/units/sand_assassin",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Assassin des sables",
+      "art": "art/P1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P19",
+      "key": "desert/units/fire_priest",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Prêtre du feu (mage)",
+      "art": "art/P1.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P21",
+      "key": "desert/units/satrap",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Satrape (chef)",
+      "art": "art/P2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P22",
+      "key": "desert/units/immortal",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Immortel",
+      "art": "art/P2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P23",
+      "key": "desert/units/djinn",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Djinn",
+      "art": "art/P2.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P24",
+      "key": "desert/units/war_elephant",
+      "faction": "desert",
+      "kind": "units",
+      "name": "Éléphant de guerre",
+      "art": "art/P2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P25",
+      "key": "desert/buildings/mother_caravan",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "La Caravane-Mère",
+      "art": "art/P2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P26",
+      "key": "desert/buildings/tent",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Tente",
+      "art": "art/P2.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P27",
+      "key": "desert/buildings/oasis_garden",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Jardin irrigué (oasis)",
+      "art": "art/P2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P28",
+      "key": "desert/buildings/goat_pen",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Enclos à chèvres",
+      "art": "art/P2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P29",
+      "key": "desert/buildings/campement",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Campement",
+      "art": "art/P2.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P31",
+      "key": "desert/buildings/smelting_pit",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Fosse de fusion",
+      "art": "art/P3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P32",
+      "key": "desert/buildings/souk",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Souk",
+      "art": "art/P3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P33",
+      "key": "desert/buildings/training_camp",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Camp d'entraînement",
+      "art": "art/P3.png",
+      "plancheCase": {
+        "row": 1,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P34",
+      "key": "desert/buildings/nomad_stable",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Écurie nomade",
+      "art": "art/P3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P35",
+      "key": "desert/buildings/fire_temple",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Temple du feu",
+      "art": "art/P3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P36",
+      "key": "desert/buildings/sand_palace",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Palais des sables",
+      "art": "art/P3.png",
+      "plancheCase": {
+        "row": 2,
+        "col": 3
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P37",
+      "key": "desert/buildings/light_tower",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Tour de guet légère",
+      "art": "art/P3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 1
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    },
+    {
+      "code": "P38",
+      "key": "desert/buildings/dune_palisade",
+      "faction": "desert",
+      "kind": "buildings",
+      "name": "Palissade de dunes",
+      "art": "art/P3.png",
+      "plancheCase": {
+        "row": 3,
+        "col": 2
+      },
+      "slice": null,
+      "status": {
+        "concept": "done",
+        "mesh": "done",
+        "materials": "done",
+        "rig": "done",
+        "anim": "done",
+        "lod": "todo",
+        "integrated": "done",
+        "visualTest": "done",
+        "functionalTest": "partial",
+        "perf": "todo"
+      },
+      "notes": ""
+    }
+  ]
+}

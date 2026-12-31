@@ -1,0 +1,323 @@
+{
+  "id": "empire",
+  "name": "L'Empire Céleste",
+  "shortName": "Empire",
+  "color": "#b03a2e",
+  "accent": "#e6c35c",
+  "description": "Mix chinois/japonais. Troupes de masse ordonnées au moral fragile, génie et technologie après l'arbre techno, infanterie lourde au moral infaillible. Logistique lourde (ravitaillement).",
+  "bonuses": [
+    "Troupes de base nombreuses et bon marché",
+    "Infanterie lourde au moral infaillible (Garde Impériale, Samouraï)",
+    "Technologie et ingénierie avancées (arbre de bâtiments)",
+    "Chu Ko Nu : cadence de tir exceptionnelle"
+  ],
+  "weaknesses": [
+    "Early game difficile : conscrits au moral bas",
+    "Mécanique de ravitaillement : l'armée faiblit loin des sources de supply",
+    "Construction lente et coûteuse"
+  ],
+  "anchor": "citadel",
+  "startResources": { "food": 250, "wood": 250, "ironOre": 0, "goldOre": 0, "iron": 0, "gold": 40 },
+  "startUnits": [
+    { "defId": "peasant", "count": 6 },
+    { "defId": "conscript", "count": 3 }
+  ],
+  "units": [
+    {
+      "id": "peasant", "name": "Paysan-ouvrier", "role": "Ouvrier",
+      "desc": "Paysan réquisitionné par les registres de l'Empire. Récolte.",
+      "cost": { "food": 50, "wood": 0, "iron": 0, "gold": 0 },
+      "pop": 1, "buildTime": 12,
+      "hp": 40, "armor": 0, "armorClass": "light",
+      "damage": 3, "damageType": "blunt", "range": 1.6, "attackRate": 0.8,
+      "precision": 50, "agility": 40, "moraleMax": 45,
+      "speed": 3.0, "vision": 12, "radius": 0.4,
+      "tags": ["worker"],
+      "gather": { "rate": 0.8, "capacity": 10 },
+      "trainsAt": ["citadel"]
+    },
+    {
+      "id": "conscript", "name": "Concrit à lance", "role": "Infanterie de masse",
+      "desc": "Levée des registres. Très bon marché, nombreux… et moral fragile.",
+      "cost": { "food": 40, "wood": 5, "iron": 0, "gold": 0 },
+      "pop": 1, "buildTime": 11,
+      "hp": 80, "armor": 1, "armorClass": "medium",
+      "damage": 8, "damageType": "pierce", "range": 2.0, "attackRate": 1.0,
+      "precision": 55, "agility": 35, "moraleMax": 40,
+      "speed": 2.9, "vision": 13, "radius": 0.45,
+      "tags": [],
+      "trainsAt": ["conscript_barracks"]
+    },
+    {
+      "id": "levy_archer", "name": "Archer de levée", "role": "Tir de masse",
+      "desc": "Arcs de levée produits en série. Bon marché, peu précis.",
+      "cost": { "food": 45, "wood": 20, "iron": 0, "gold": 0 },
+      "pop": 1, "buildTime": 13,
+      "hp": 55, "armor": 0, "armorClass": "light",
+      "damage": 6, "damageType": "pierce", "range": 14, "attackRate": 0.55,
+      "precision": 58, "agility": 40, "moraleMax": 40,
+      "speed": 3.0, "vision": 15, "radius": 0.4,
+      "tags": ["ranged"],
+      "projectile": "arrow",
+      "trainsAt": ["conscript_barracks"]
+    },
+    {
+      "id": "horse_scout", "name": "Éclaireur à cheval", "role": "Reco mobile",
+      "desc": "Cavalerie légère des routes impériales. Rapide, vision large.",
+      "cost": { "food": 70, "wood": 0, "iron": 5, "gold": 10 },
+      "pop": 2, "buildTime": 18,
+      "hp": 110, "armor": 2, "armorClass": "medium",
+      "damage": 9, "damageType": "slash", "range": 1.8, "attackRate": 1.0,
+      "precision": 62, "agility": 60, "moraleMax": 60,
+      "speed": 5.6, "vision": 20, "radius": 0.6,
+      "tags": ["cavalry"],
+      "trainsAt": ["conscript_barracks"]
+    },
+    {
+      "id": "engineer", "name": "Ingénieur", "role": "Ouvrier avancé",
+      "desc": "Ingénieur de l'Académie. Construit et répare deux fois plus vite, sert les engines de siège.",
+      "cost": { "food": 80, "wood": 20, "iron": 10, "gold": 10 },
+      "pop": 1, "buildTime": 20,
+      "hp": 55, "armor": 1, "armorClass": "light",
+      "damage": 4, "damageType": "blunt", "range": 1.6, "attackRate": 0.8,
+      "precision": 55, "agility": 45, "moraleMax": 60,
+      "speed": 3.1, "vision": 13, "radius": 0.4,
+      "tags": ["worker"],
+      "gather": { "rate": 0.9, "capacity": 12 },
+      "buildSpeed": 2, "repair": true,
+      "trainsAt": ["engineering_academy"]
+    },
+    {
+      "id": "fire_lancer", "name": "Lancier du Feu", "role": "Tir incendie",
+      "desc": "Lance à poudre naissante. Dégâts de feu, efficace contre bêtes et esprits.",
+      "cost": { "food": 70, "wood": 15, "iron": 20, "gold": 10 },
+      "pop": 2, "buildTime": 22,
+      "hp": 75, "armor": 1, "armorClass": "medium",
+      "damage": 12, "damageType": "fire", "range": 11, "attackRate": 0.45,
+      "precision": 62, "agility": 40, "moraleMax": 65,
+      "speed": 2.9, "vision": 15, "radius": 0.45,
+      "tags": ["ranged"],
+      "projectile": "fire", "splash": 1.2,
+      "trainsAt": ["engineering_academy"]
+    },
+    {
+      "id": "iron_guard", "name": "Garde Impériale", "role": "Infanterie lourde",
+      "desc": "Infanterie lourde au moral INFALLIBLE. Lente, blindée, inébranlable.",
+      "cost": { "food": 90, "wood": 10, "iron": 30, "gold": 10 },
+      "pop": 3, "buildTime": 26,
+      "hp": 200, "armor": 10, "armorClass": "heavy",
+      "damage": 16, "damageType": "slash", "range": 1.9, "attackRate": 0.85,
+      "precision": 65, "agility": 20, "moraleMax": 100, "moraleImmune": true,
+      "speed": 2.3, "vision": 13, "radius": 0.5,
+      "tags": ["elite"],
+      "trainsAt": ["dojo_temple"], "requires": ["engineering_academy", "imperial_foundry"]
+    },
+    {
+      "id": "mandarin", "name": "Mandarin (commandant)", "role": "Héros",
+      "desc": "Lettré-guerrier de la Cour. Aura de moral et étend la zone de ravitaillement.",
+      "cost": { "food": 120, "wood": 0, "iron": 20, "gold": 50 },
+      "pop": 4, "buildTime": 36,
+      "hp": 280, "armor": 7, "armorClass": "heavy",
+      "damage": 22, "damageType": "slash", "range": 2.0, "attackRate": 0.9,
+      "precision": 78, "agility": 35, "moraleMax": 100, "moraleImmune": true,
+      "speed": 3.0, "vision": 18, "radius": 0.55,
+      "tags": ["hero", "elite"],
+      "aura": { "type": "morale", "radius": 14, "value": 4 },
+      "aura2": { "type": "supply", "radius": 40, "value": 1 },
+      "trainsAt": ["dojo_temple"], "requires": ["imperial_foundry"]
+    },
+    {
+      "id": "chu_ko_nu", "name": "Chu Ko Nu", "role": "Élite — tir",
+      "desc": "Arbalète répétitive à dix coups. Cadence de tir exceptionnelle, perçante.",
+      "cost": { "food": 80, "wood": 40, "iron": 25, "gold": 20 },
+      "pop": 2, "buildTime": 24,
+      "hp": 80, "armor": 1, "armorClass": "medium",
+      "damage": 7, "damageType": "pierce", "range": 13, "attackRate": 1.5,
+      "precision": 66, "agility": 45, "moraleMax": 70,
+      "speed": 3.0, "vision": 16, "radius": 0.45,
+      "tags": ["elite", "ranged"],
+      "projectile": "bolt",
+      "trainsAt": ["archery_range"], "requires": ["conscript_barracks", "engineering_academy"]
+    },
+    {
+      "id": "samurai", "name": "Samouraï", "role": "Élite — corps à corps",
+      "desc": "Guerrier d'élite au moral infaillible. Sabre long, armure lamellaire. Polyvalent et terrible.",
+      "cost": { "food": 110, "wood": 10, "iron": 40, "gold": 30 },
+      "pop": 3, "buildTime": 30,
+      "hp": 210, "armor": 9, "armorClass": "heavy",
+      "damage": 26, "damageType": "slash", "range": 2.0, "attackRate": 1.1,
+      "precision": 80, "agility": 45, "moraleMax": 100, "moraleImmune": true,
+      "speed": 3.1, "vision": 15, "radius": 0.5,
+      "tags": ["elite"],
+      "trainsAt": ["dojo_temple"], "requires": ["imperial_foundry"]
+    },
+    {
+      "id": "ninja", "name": "Ninja", "role": "Élite — furtif",
+      "desc": "Ombre des provinces. Furtif, agile, exécute les élites et les engines de siège.",
+      "cost": { "food": 90, "wood": 0, "iron": 20, "gold": 40 },
+      "pop": 2, "buildTime": 26,
+      "hp": 110, "armor": 3, "armorClass": "medium",
+      "damage": 22, "damageType": "pierce", "range": 1.7, "attackRate": 1.3,
+      "precision": 82, "agility": 80, "moraleMax": 90,
+      "speed": 3.8, "vision": 18, "radius": 0.4,
+      "tags": ["elite", "stealth"],
+      "trainsAt": ["dojo_temple"], "requires": ["imperial_foundry"]
+    },
+    {
+      "id": "trebuchet", "name": "Trébuchet à traction", "role": "Siège",
+      "desc": "Engine de siège à traction humaine. Dégâts contondants massifs contre fortifications.",
+      "cost": { "food": 0, "wood": 200, "iron": 50, "gold": 20 },
+      "pop": 4, "buildTime": 40,
+      "hp": 160, "armor": 3, "armorClass": "fortification",
+      "damage": 90, "damageType": "blunt", "range": 24, "attackRate": 0.1,
+      "precision": 60, "agility": 5, "moraleMax": 60,
+      "speed": 1.3, "vision": 18, "radius": 0.9,
+      "tags": ["siege"],
+      "projectile": "stone", "splash": 3.5,
+      "trainsAt": ["siege_workshop"], "requires": ["engineering_academy", "imperial_foundry"]
+    },
+    {
+      "id": "warrior_monk", "name": "Moine guerrier", "role": "Soutien / infanterie",
+      "desc": "Moine-soldat des temples. Rend du moral de zone, correct au corps à corps.",
+      "cost": { "food": 80, "wood": 0, "iron": 10, "gold": 20 },
+      "pop": 2, "buildTime": 22,
+      "hp": 120, "armor": 3, "armorClass": "medium",
+      "damage": 10, "damageType": "blunt", "range": 1.8, "attackRate": 0.9,
+      "precision": 65, "agility": 45, "moraleMax": 90,
+      "speed": 3.0, "vision": 14, "radius": 0.45,
+      "tags": [],
+      "aura": { "type": "morale", "radius": 9, "value": 3 },
+      "trainsAt": ["dojo_temple"]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "citadel", "name": "La Citadelle Céleste", "desc": "Ancrage statique de l'Empire : forteresse-observatoire gigantesque. Très résistante, lente à bâtir.",
+      "cost": { "food": 0, "wood": 0, "iron": 0, "gold": 0 },
+      "buildTime": 1,
+      "hp": 3200, "armor": 8, "armorClass": "fortification",
+      "footprint": { "w": 6, "h": 6 }, "vision": 20, "popCap": 10,
+      "isAnchor": true,
+      "dropoff": ["food", "wood", "ironOre", "goldOre", "iron", "gold"],
+      "trains": ["peasant"],
+      "aura": { "type": "supply", "radius": 40, "value": 1 }
+    },
+    {
+      "id": "pagoda", "name": "Pagode des registres", "desc": "Résidence administrative. +10 population.",
+      "cost": { "food": 0, "wood": 110, "iron": 0, "gold": 0 },
+      "buildTime": 20,
+      "hp": 500, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 10, "popCap": 10,
+      "tags": ["house"]
+    },
+    {
+      "id": "rice_paddy", "name": "Rizière", "desc": "Rizière irriguée. Très productive, à poser près de l'eau.",
+      "cost": { "food": 0, "wood": 130, "iron": 0, "gold": 0 },
+      "buildTime": 24,
+      "hp": 350, "armor": 2, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 10,
+      "nearWater": true,
+      "produces": { "resource": "food", "rate": 0.55 }
+    },
+    {
+      "id": "conscript_barracks", "name": "Caserne de levée", "desc": "Caserne des registres. Forme les conscrits, archers de levée et éclaireurs.",
+      "cost": { "food": 0, "wood": 180, "iron": 0, "gold": 0 },
+      "buildTime": 26,
+      "hp": 950, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 12,
+      "trains": ["conscript", "levy_archer", "horse_scout"]
+    },
+    {
+      "id": "archery_range", "name": "Champ de tir imperial", "desc": "Forme les arbalétriers d'élite Chu Ko Nu.",
+      "cost": { "food": 0, "wood": 190, "iron": 20, "gold": 0 },
+      "buildTime": 28,
+      "hp": 850, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 12,
+      "requires": ["conscript_barracks"],
+      "trains": ["chu_ko_nu"]
+    },
+    {
+      "id": "engineering_academy", "name": "Académie d'ingénierie", "desc": "Cœur de l'arbre technologique. Forme ingénieurs et lanciers du Feu, débloque fonderie, monnaie et siège.",
+      "cost": { "food": 0, "wood": 220, "iron": 20, "gold": 20 },
+      "buildTime": 34,
+      "hp": 1000, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 14,
+      "requires": ["conscript_barracks"],
+      "trains": ["engineer", "fire_lancer"]
+    },
+    {
+      "id": "imperial_foundry", "name": "Fonderie impériale", "desc": "Raffine le fer (2 minerai → 1 fer, cadence supérieure). Débloque les élites.",
+      "cost": { "food": 0, "wood": 200, "iron": 0, "gold": 20 },
+      "buildTime": 30,
+      "hp": 800, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 2 }, "vision": 10,
+      "requires": ["engineering_academy"],
+      "refines": { "input": "ironOre", "output": "iron", "ratio": 2, "rate": 0.4 },
+      "dropoff": ["ironOre", "iron"]
+    },
+    {
+      "id": "imperial_mint", "name": "Hôtel des Monnaies", "desc": "Raffine l'or (2 minerai → 1 or).",
+      "cost": { "food": 0, "wood": 200, "iron": 0, "gold": 20 },
+      "buildTime": 30,
+      "hp": 750, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 10,
+      "requires": ["engineering_academy"],
+      "refines": { "input": "goldOre", "output": "gold", "ratio": 2, "rate": 0.3 },
+      "dropoff": ["goldOre", "gold"]
+    },
+    {
+      "id": "supply_post", "name": "Poste de ravitaillement", "desc": "Étende la zone de ravitaillement (40 m). Indispensable pour projeter l'armée loin.",
+      "cost": { "food": 0, "wood": 140, "iron": 10, "gold": 0 },
+      "buildTime": 20,
+      "hp": 600, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 14,
+      "requires": ["conscript_barracks"],
+      "aura": { "type": "supply", "radius": 40, "value": 1 }
+    },
+    {
+      "id": "warehouse", "name": "Entrepôt", "desc": "Dépôt avancé toutes ressources + petite zone de ravitaillement (25 m).",
+      "cost": { "food": 0, "wood": 160, "iron": 0, "gold": 0 },
+      "buildTime": 22,
+      "hp": 700, "armor": 4, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 2 }, "vision": 12,
+      "requires": ["conscript_barracks"],
+      "dropoff": ["food", "wood", "ironOre", "goldOre", "iron", "gold"],
+      "aura": { "type": "supply", "radius": 25, "value": 1 }
+    },
+    {
+      "id": "siege_workshop", "name": "Atelier de siège", "desc": "Construit les engines de siège (trébuchets à traction).",
+      "cost": { "food": 0, "wood": 240, "iron": 40, "gold": 20 },
+      "buildTime": 36,
+      "hp": 900, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 3, "h": 3 }, "vision": 12,
+      "requires": ["engineering_academy", "imperial_foundry"],
+      "trains": ["trebuchet"]
+    },
+    {
+      "id": "dojo_temple", "name": "Dojo-Temple", "desc": "Forme les élites : Garde Impériale, samouraïs, ninjas, moines, mandarins.",
+      "cost": { "food": 0, "wood": 260, "iron": 50, "gold": 40 },
+      "buildTime": 40,
+      "hp": 1200, "armor": 6, "armorClass": "fortification",
+      "footprint": { "w": 4, "h": 4 }, "vision": 14,
+      "requires": ["imperial_foundry"],
+      "trains": ["iron_guard", "samurai", "ninja", "warrior_monk", "mandarin"]
+    },
+    {
+      "id": "watchtower", "name": "Tour de guet", "desc": "Tour de guet impériale. Flèches défensives, vision lointaine.",
+      "cost": { "food": 0, "wood": 130, "iron": 20, "gold": 0 },
+      "buildTime": 24,
+      "hp": 800, "armor": 5, "armorClass": "fortification",
+      "footprint": { "w": 2, "h": 2 }, "vision": 22,
+      "attack": { "range": 17, "damage": 11, "damageType": "pierce", "attackRate": 0.5 },
+      "projectile": "arrow"
+    },
+    {
+      "id": "wall", "name": "Muraille", "desc": "Segment de muraille de pierre. 1 tuile.",
+      "cost": { "food": 0, "wood": 10, "iron": 5, "gold": 0 },
+      "buildTime": 8,
+      "hp": 1100, "armor": 8, "armorClass": "fortification",
+      "footprint": { "w": 1, "h": 1 }, "vision": 6,
+      "tags": ["wall"]
+    }
+  ]
+}

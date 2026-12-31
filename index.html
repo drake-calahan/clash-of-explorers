@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clash of Explorers — Outremer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- ===== HUD de jeu ===== -->
+    <div id="hud" class="hidden">
+      <div id="topbar">
+        <div id="res-bar"></div>
+        <div id="topbar-right">
+          <span id="pop-indicator" title="Population"></span>
+          <span id="mechanic-indicator"></span>
+          <span id="clock">00:00</span>
+          <span id="speed-indicator" title="Vitesse de partie (- / =)">×1</span>
+          <button id="btn-idle-worker" title="Ouvrier inactif suivant (touche .)"><span class="idle-badge hidden" id="idle-count">0</span></button>
+          <button id="btn-help" title="Aide (F1)"></button>
+          <button id="btn-pause" title="Pause (P)"></button>
+          <button id="btn-mute" title="Son (M)"></button>
+          <button id="btn-quit" title="Quitter la partie"></button>
+        </div>
+      </div>
+
+      <div id="minimap-wrap">
+        <canvas id="minimap" width="220" height="220"></canvas>
+        <div id="minimap-label">Outremer</div>
+      </div>
+
+      <div id="messages"></div>
+      <div id="alert-banner" class="hidden"></div>
+
+      <div id="bottom-bar">
+        <div id="selection-panel">
+          <div id="sel-empty">Aucune sélection</div>
+          <div id="sel-content" class="hidden"></div>
+        </div>
+        <div id="command-panel"></div>
+      </div>
+
+      <div id="placement-hint" class="hidden"></div>
+      <div id="tooltip" class="hidden"></div>
+      <div id="hover-tip" class="hidden"></div>
+    </div>
+
+    <!-- ===== Menu principal ===== -->
+    <div id="menu">
+      <div id="menu-inner">
+        <h1>CLASH <span class="gold">OF</span> EXPLORERS</h1>
+        <div id="menu-subtitle">Outremer, le Continent-Miroir — STR tactique 3D · 1v1 · solo contre IA</div>
+        <p id="menu-lore">
+          Tous les 500 ans, les trois lunes s'alignent : <em>la Convergence</em>. La mer se fend,
+          <em>la Passe</em> s'ouvre, et Outremer surgit — un continent qui n'aurait jamais dû exister.
+          Quatre civilisations y plantent leur <strong>Ancrage</strong> avant que le portail ne se referme.
+          Détruisez l'Ancrage adverse : son expédition sera coupée du monde.
+        </p>
+
+        <div id="menu-section-title">Choisissez votre civilisation</div>
+        <div id="faction-cards"></div>
+
+        <div id="menu-row">
+          <div class="menu-field">
+            <label for="enemy-select">Adversaire (IA)</label>
+            <select id="enemy-select"></select>
+          </div>
+          <div class="menu-field">
+            <label for="seed-input">Graine de la carte (seed)</label>
+            <input id="seed-input" type="text" maxlength="32" placeholder="aléatoire">
+          </div>
+          <div class="menu-field">
+            <label for="map-select">Carte</label>
+            <select id="map-select">
+              <option value="trois_lunes" selected>Le Gué des Trois Lunes (M1)</option>
+              <option value="procgen">Escarmouche procédurale</option>
+            </select>
+          </div>
+          <div class="menu-field">
+            <label for="size-select">Taille de carte</label>
+            <select id="size-select">
+              <option value="96">Petite (192 m)</option>
+              <option value="128" selected>Standard (256 m)</option>
+              <option value="160">Grande (320 m)</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-start">⚔ Prendre la Passe</button>
+
+        <details id="menu-help">
+          <summary>Commandes & conseils</summary>
+          <div id="help-grid"></div>
+        </details>
+        <div id="menu-footer">Zéro dépendance · Three.js r160 vendorisé · simulation 10 Hz déterministe · <span id="menu-version">MVP 0.1</span></div>
+      </div>
+    </div>
+
+    <!-- ===== Écran de fin ===== -->
+    <div id="end-screen" class="hidden">
+      <div id="end-inner">
+        <h2 id="end-title">Victoire</h2>
+        <div id="end-subtitle"></div>
+        <div id="end-stats"></div>
+        <button id="btn-again">Rejouer</button>
+        <button id="btn-menu">Menu principal</button>
+      </div>
+    </div>
+
+    <div id="loading">Chargement des civilisations…</div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
