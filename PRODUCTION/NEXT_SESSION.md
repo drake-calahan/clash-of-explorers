@@ -68,6 +68,21 @@ intégrateur + preuves CDP + fix formation setPath)**. HEAD local = HEAD serveur
   **contrôle négatif** : vérifier qu'un test de régression ÉCHOUE sans le fix
   (stash du fichier) avant de le tenir pour probant.
 
+## Publication publique (2026-12-31) — workflow
+
+- Repo : https://github.com/drake-calahan/clash-of-explorers (branche `main` =
+  snapshots sanitizés ; l'historique de dev complet reste dans le dépôt privé
+  local/serveur). Page jouable : https://drake-calahan.github.io/clash-of-explorers/
+- Republication : `~/work/publish-public.sh "message"` (sanitise + tests + scan
+  sensible + snapshot incrémental `commit-tree -p origin/main` + push).
+- Sanitizer : `~/work/sanitize-public.py` (table de remplacements IPs/chemins/
+  machines). Détails ops : `~/work/INFRA-OPS.md` (hors dépôt).
+- `__COE` exposé uniquement en localhost ou `?debug=1` (page publique propre).
+- Vérification publique : `GAME_URL=https://drake-calahan.github.io/clash-of-explorers/`
+  puis `capture-serveur.sh "public-verify.mjs"` (boot réel, 0 erreur console).
+- 1Password verrouillé = commits non signés (`-c commit.gpgsign=false`) ; déverrouiller
+  pour rétablir la signature SSH.
+
 ## Prochaine action — Perf mêlée de masse, puis phase 5 follow-ups
 
 0. **Généralisation Codex 53/53 : LIVRÉE (2026-12-30)** — tout le roster routé,

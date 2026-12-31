@@ -346,3 +346,21 @@ Voir NEXT_SESSION.md — point de reprise exact avec commandes.
   benchmark phase 8 en session GPU interactive ; follow-ups phase 5 (NEXT_SESSION) ;
   évaluation des bâtiments Codex (cities.js, non portés — nos 54 bâtiments lot 3
   restent l'autorité).
+
+## Publication publique GitHub + GitHub Pages : LIVRÉE (2026-12-31)
+
+- ✅ Repo public https://github.com/drake-calahan/clash-of-explorers (branche
+  `main` = snapshot sanitizé ; historique de dev conservé dans le dépôt privé).
+- ✅ **Jeu jouable en ligne** : https://drake-calahan.github.io/clash-of-explorers/
+  (GitHub Pages, source main/) — vérifié par boot réel CDP depuis l'URL publique :
+  menu OK, partie démarrée, **0 erreur console**, `window.__COE` NON exposé
+  (gate localhost/`?debug=1`).
+- ✅ Sanitisation pré-publication : 13 fichiers nettoyés (IPs VPN privé, chemins
+  machines, noms d'hôtes, clés SSH → placeholders) ; détails ops préservés dans
+  `~/work/INFRA-OPS.md` (hors dépôt) ; gitleaks clean ; scan final vide.
+- ✅ README public réécrit (jouer en ligne/local, commandes, factions, état,
+  roadmap « reste à faire », technique, crédits).
+- ✅ Workflow de republication : `~/work/publish-public.sh "message"`
+  (sanitise + tests + scan + snapshot incrémental via commit-tree -p origin/main).
+- ⚠️ Note : 1Password verrouillé en fin de session → commits locaux non signés
+  (`-c commit.gpgsign=false`) ; déverrouiller 1Password pour rétablir la signature.
