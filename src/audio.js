@@ -1,11 +1,23 @@
 // Audio WebAudio synthétisé (zéro fichier, zéro dépendance).
 // Blips, whooshs, impacts, cors, carillons. Limitation de débit anti-cacophonie.
 
+// Horizontal projection follows the same yaw convention as the tactical camera.
+export function contactMix(camera, point, material) {
+  const x = point.x - camera.target.x, z = point.z - camera.target.z;
+  const lateral = x * Math.cos(camera.yaw) - z * Math.sin(camera.yaw);
+  const scale = Math.max(5, camera.distance * .52);
+  return {
+    material, pan: Math.max(-.9, Math.min(.9, lateral / scale)),
+    level: 1 / (1 + (Math.hypot(x, z) / (scale * 1.65)) ** 2),
+  };
+}
+
 export class GameAudio {
   constructor() {
     this.ctx = null;
     this.muted = false;
     this.lastPlay = {};
+    this.contacts = new Set();
     this.masterGain = null;
   }
 
@@ -39,7 +51,27 @@ export class GameAudio {
     return true;
   }
 
-  tone({ freq = 440, freqEnd = null, dur = 0.1, type = 'square', gain = 0.08, delay = 0 }) {
+  _contact(opts, duration) {
+    // Drop distant sounds before allocating nodes. UI and alarms have their own bus.
+    if (this.contacts.size >= 8 || !this.ensure()) return null;
+    const gain = this.ctx.createGain();
+    gain.gain.value = opts.level ?? 1;
+    const pan = this.ctx.createStereoPanner?.();
+    if (pan) {
+      pan.pan.value = opts.pan ?? 0;
+      gain.connect(pan);
+      pan.connect(this.masterGain);
+    } else gain.connect(this.masterGain);
+    this.contacts.add(gain);
+    setTimeout(() => {
+      gain.disconnect();
+      pan?.disconnect();
+      this.contacts.delete(gain);
+    }, duration);
+    return gain;
+  }
+
+  tone({ bus, freq = 440, freqEnd = null, dur = 0.1, type = 'square', gain = 0.08, delay = 0 }) {
     if (this.muted || !this.ensure()) return;
     const t0 = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
@@ -51,12 +83,12 @@ export class GameAudio {
     g.gain.exponentialRampToValueAtTime(gain, t0 + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
-    g.connect(this.masterGain);
+    g.connect(bus || this.masterGain);
     osc.start(t0);
     osc.stop(t0 + dur + 0.02);
   }
 
-  noise({ dur = 0.08, gain = 0.06, freq = 2000, q = 1, delay = 0, type = 'bandpass' }) {
+  noise({ bus, dur = 0.08, gain = 0.06, freq = 2000, q = 1, delay = 0, type = 'bandpass' }) {
     if (this.muted || !this.ensure()) return;
     const t0 = this.ctx.currentTime + delay;
     const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
@@ -73,7 +105,7 @@ export class GameAudio {
     g.gain.value = gain;
     src.connect(filter);
     filter.connect(g);
-    g.connect(this.masterGain);
+    g.connect(bus || this.masterGain);
     src.start(t0);
   }
 
@@ -82,22 +114,41 @@ export class GameAudio {
     if (this.muted) return;
     switch (type) {
       case 'shot':
-        if (!this._throttle('shot', 60)) return;
-        this.noise({ dur: 0.05, gain: 0.025, freq: 3200, q: 2 });
-        break;
       case 'swing':
-        if (!this._throttle('swing', 90)) return;
-        this.noise({ dur: 0.09, gain: 0.03, freq: 900, q: 0.8 });
-        break;
       case 'hit':
-        if (!this._throttle('hit', 70)) return;
-        this.tone({ freq: 160, freqEnd: 60, dur: 0.09, type: 'sine', gain: 0.09 });
-        this.noise({ dur: 0.05, gain: 0.03, freq: 500 });
+      case 'impact': {
+        if (opts.level < .06 || !this._throttle(type, {shot:60,swing:90,hit:70,impact:80}[type])) return;
+        const bus = this._contact(opts, 260);
+        if (!bus) return;
+        if (type === 'shot' || type === 'swing') {
+          const shot = type === 'shot';
+          this.noise({ bus, dur: shot ? .05 : .09, gain: .035, freq: shot ? 3200 : 900, q: shot ? 2 : .8 });
+          return;
+        }
+        const heavy = type === 'impact';
+        this.tone({ bus, freq: heavy ? 110 : 160, freqEnd: 50, dur: heavy ? .14 : .09, type: 'sine', gain: .09 });
+        switch (opts.material) {
+          case 'steel':
+            this.noise({ bus, dur: .04, gain: .065, freq: 4900 });
+            this.tone({ bus, freq: 1940, freqEnd: 1840, dur: .17, type: 'sine', gain: .028 });
+            break;
+          case 'wood':
+            this.noise({ bus, dur: .11, gain: .11, freq: 660, q: 1.8 });
+            this.noise({ bus, dur: .045, gain: .05, freq: 1280, delay: .022 });
+            break;
+          case 'water':
+            this.noise({ bus, dur: .18, gain: .08, freq: 1850, q: .6 });
+            this.noise({ bus, dur: .1, gain: .04, freq: 5300, delay: .05 });
+            break;
+          case 'fire':
+            this.noise({ bus, dur: .2, gain: .16, freq: 410, type: 'lowpass' });
+            this.noise({ bus, dur: .035, gain: .07, freq: 2850 });
+            break;
+          default:
+            this.noise({ bus, dur: .055, gain: .055, freq: heavy ? 370 : 520 });
+        }
         break;
-      case 'impact':
-        if (!this._throttle('impact', 80)) return;
-        this.tone({ freq: 110, freqEnd: 45, dur: 0.14, type: 'sine', gain: 0.1 });
-        break;
+      }
       case 'death':
         if (!this._throttle('death', 120)) return;
         this.tone({ freq: 220, freqEnd: 70, dur: 0.25, type: 'sawtooth', gain: 0.05 });

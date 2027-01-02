@@ -11,7 +11,7 @@ import { findPath } from '../pathfinding.js';
 // - si le point de ralliement est sur/pres d'un nœud de ressource → récolter ce nœud ;
 // - sinon → nœud le plus proche (dans 30 m), nourriture prioritaire si elle manque.
 function autoAssignNewWorker(game, u, b) {
-  if (game.settings && game.settings.autoAssignWorkers === false) return;
+  if (!game.players[u.owner]?.isAI && game.settings?.autoAssignWorkers === false) return;
   const tryNode = (cx, cz, radius) => {
     let best = null, bd = radius * radius;
     const p = game.players[u.owner];
@@ -41,16 +41,12 @@ function autoAssignNewWorker(game, u, b) {
 function spawnTrainedUnit(game, b, bDef, defId) {
   const def = defOf(game, b.factionId, defId);
   if (!def) return;
-  let pos;
-  if (b.rally) {
-    pos = nearestFreeSpot(game, b.rally.x, b.rally.z);
-  } else {
-    // bord du bâtiment, côté centre de carte
-    const cx = game.map.w * game.map.tileSize / 2, cz = game.map.h * game.map.tileSize / 2;
-    const ang = Math.atan2(cz - b.z, cx - b.x);
-    const r = Math.max(b.wM, b.hM) / 2 + 1.5;
-    pos = nearestFreeSpot(game, b.x + Math.cos(ang) * r, b.z + Math.sin(ang) * r);
-  }
+  // The rally point is a destination. Always leave through the building perimeter.
+  const cx=b.rally?.x ?? game.map.w*game.map.tileSize/2;
+  const cz=b.rally?.z ?? game.map.h*game.map.tileSize/2;
+  const angle=Math.atan2(cz-b.z,cx-b.x);
+  const radius=Math.max(b.wM,b.hM)/2+1.5;
+  const pos=nearestFreeSpot(game,b.x+Math.cos(angle)*radius,b.z+Math.sin(angle)*radius);
   const u = makeUnit(game, b.owner, b.factionId, def, pos.x, pos.z);
   if (b.rally) {
     u.order = { type: 'move', x: b.rally.x, z: b.rally.z };
@@ -90,7 +86,7 @@ function updateMobileBase(game, b, def, dt) {
     const d = Math.hypot(dx, dz);
     if (d < 0.5) {
       b.moveTarget = null;
-      emit(game, 'base_arrived', { buildingId: b.id, x: b.x, z: b.z });
+      emit(game, 'base_arrived', { buildingId: b.id, owner:b.owner, x: b.x, z: b.z });
     } else {
       const step = Math.min(d, m.speed * dt);
       const nx = b.x + (dx / d) * step, nz = b.z + (dz / d) * step;
@@ -98,7 +94,7 @@ function updateMobileBase(game, b, def, dt) {
       const tx = Math.floor(nx / ts), tz = Math.floor(nz / ts);
       if (tx <= 0 || tz <= 0 || tx >= game.map.w - 1 || tz >= game.map.h - 1) {
         b.moveTarget = null;
-        emit(game, 'base_blocked', { buildingId: b.id, x: b.x, z: b.z });
+        emit(game, 'base_blocked', { buildingId: b.id, owner:b.owner, x: b.x, z: b.z });
         return;
       }
       const i = tz * game.map.w + tx;
@@ -107,7 +103,7 @@ function updateMobileBase(game, b, def, dt) {
         b.x = nx; b.z = nz;
       } else {
         b.moveTarget = null;
-        emit(game, 'base_blocked', { buildingId: b.id, x: b.x, z: b.z });
+        emit(game, 'base_blocked', { buildingId: b.id, owner:b.owner, x: b.x, z: b.z });
       }
     }
   }

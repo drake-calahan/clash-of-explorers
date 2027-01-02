@@ -18,9 +18,9 @@ export class RTSCamera {
     this.desiredYaw = this.yaw;
     this.pitch = 0.95;         // radians (~54°)
     this.desiredPitch = this.pitch;
-    this.minDistance = 14;
+    this.minDistance = 3.4;
     this.maxDistance = 150;
-    this.minPitch = 0.35;
+    this.minPitch = 0.14;
     this.maxPitch = 1.35;
     this.edgePan = true;
     this.keys = new Set();
@@ -30,25 +30,27 @@ export class RTSCamera {
 
   _bind() {
     const dom = this.dom;
-    window.addEventListener('keydown', (e) => {
+    this.listeners=new AbortController();
+    const listen=(target,type,fn,opts)=>target.addEventListener(type,fn,{...opts,signal:this.listeners.signal});
+    listen(window,'keydown', (e) => {
       this.keys.add(e.code);
     });
-    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => this.keys.clear());
+    listen(window,'keyup', (e) => this.keys.delete(e.code));
+    listen(window,'blur', () => this.keys.clear());
 
-    dom.addEventListener('wheel', (e) => {
+    listen(dom,'wheel', (e) => {
       e.preventDefault();
       const factor = e.deltaY > 0 ? 1.12 : 0.89;
       this.desiredDistance = Math.max(this.minDistance, Math.min(this.maxDistance, this.desiredDistance * factor));
     }, { passive: false });
 
-    dom.addEventListener('mousedown', (e) => {
+    listen(dom,'mousedown', (e) => {
       if (e.button === 1) {
         e.preventDefault();
         this._middleDrag = { x: e.clientX, y: e.clientY };
       }
     });
-    window.addEventListener('mousemove', (e) => {
+    listen(window,'mousemove', (e) => {
       if (!this._middleDrag) return;
       const dx = e.clientX - this._middleDrag.x;
       const dy = e.clientY - this._middleDrag.y;
@@ -56,10 +58,10 @@ export class RTSCamera {
       this.desiredYaw -= dx * 0.005;
       this.desiredPitch = Math.max(this.minPitch, Math.min(this.maxPitch, this.desiredPitch + dy * 0.004));
     });
-    window.addEventListener('mouseup', (e) => {
+    listen(window,'mouseup', (e) => {
       if (e.button === 1) this._middleDrag = null;
     });
-    dom.addEventListener('contextmenu', (e) => e.preventDefault());
+    listen(dom,'contextmenu', (e) => e.preventDefault());
   }
 
   pan(dx, dz) {

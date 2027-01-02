@@ -7,6 +7,13 @@ import {
 } from '../entity.js';
 import { nearestFreeTile } from '../pathfinding.js';
 
+export function queuedPopulation(game,p) {
+  let total=0;
+  for(const b of game.entities.values()) if(b.owner===p.id && b.type==='building'&&!b.dead)
+    total+=b.queue.reduce((sum,j)=>sum+(j.pop||0),0);
+  return total;
+}
+
 export function computePop(game, p) {
   let used = 0, cap = 0;
   for (const e of game.entities.values()) {
@@ -20,7 +27,7 @@ export function computePop(game, p) {
     }
   }
   p.popUsed = used;
-  p.popCap = cap;
+  p.popCap = cap + (game.match?.front ? 30 : 0);
 }
 
 // Place une unité sur une tuile libre proche de (x,z)
@@ -147,6 +154,7 @@ export function updateEconomy(game, dt) {
         const u = makeUnit(game, r.owner, r.factionId, def, pos.x, pos.z);
         u.hp = Math.max(1, Math.round(def.hp * r.hpPct));
         u.respawnUsed = true;
+        if(r.company!==undefined) u.company=r.company;
         emit(game, 'respawn', { unitId: u.id, owner: r.owner, defId: r.defId, x: u.x, z: u.z });
       }
       game.respawnQueue.splice(i, 1);

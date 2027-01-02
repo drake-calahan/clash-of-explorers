@@ -58,6 +58,8 @@ export class Minimap {
   }
 
   _bind() {
+    this.listeners=new AbortController();
+    const options={signal:this.listeners.signal};
     const toMap = (ev) => {
       const rect = this.canvas.getBoundingClientRect();
       const x = (ev.clientX - rect.left) / rect.width * this.map.w * this.map.tileSize;
@@ -75,14 +77,14 @@ export class Minimap {
       }
       this.dragging = true;
       this.onCenter(p.x, p.z);
-    });
+    },options);
     window.addEventListener('mousemove', (ev) => {
       if (!this.dragging) return;
       const p = toMap(ev);
       this.onCenter(p.x, p.z);
-    });
-    window.addEventListener('mouseup', () => { this.dragging = false; });
-    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    },options);
+    window.addEventListener('mouseup', () => { this.dragging = false; },options);
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault(),options);
   }
 
   update(dt, camera) {
@@ -101,7 +103,7 @@ export class Minimap {
 
     // ressources
     for (const n of g.resources) {
-      if (n.amount <= 0) continue;
+      if (n.amount <= 0 || !g.fog.visible[Math.floor(n.z/m.tileSize)*m.w+Math.floor(n.x/m.tileSize)]) continue;
       const x = n.x / (m.w * m.tileSize) * S;
       const z = n.z / (m.h * m.tileSize) * S;
       ctx.fillStyle = n.resType === 'wood' ? '#2e4a1e'
@@ -116,6 +118,7 @@ export class Minimap {
     // bâtiments
     for (const e of g.entities.values()) {
       if (e.dead || e.type !== 'building') continue;
+      if (e.owner !== 1 && !g.fog.visible[Math.floor(e.z/m.tileSize)*m.w + Math.floor(e.x/m.tileSize)]) continue;
       const x = e.x / (m.w * m.tileSize) * S;
       const z = e.z / (m.h * m.tileSize) * S;
       const w = Math.max(3, e.wM / (m.w * m.tileSize) * S);
@@ -158,6 +161,13 @@ export class Minimap {
     }
     fctx.putImageData(img, 0, 0);
     ctx.drawImage(this.fogCanvas, 0, 0, S, S);
+    // Public objectives remain readable on unexplored terrain.
+    for(const s of g.convergence?.steles||[]){
+      const x=s.x/(m.w*m.tileSize)*S,z=s.z/(m.h*m.tileSize)*S;
+      ctx.beginPath();ctx.moveTo(x,z-5);ctx.lineTo(x+5,z);ctx.lineTo(x,z+5);ctx.lineTo(x-5,z);ctx.closePath();
+      ctx.fillStyle=s.contested||s.neutralizing?'#ffd27e':s.owner===1?'#82dddf':s.owner===2?'#ff9477':'#101720';
+      ctx.fill();ctx.strokeStyle='#ffedc8';ctx.lineWidth=1.5;ctx.stroke();
+    }
 
     // rectangle caméra (approximation)
     if (camera) {

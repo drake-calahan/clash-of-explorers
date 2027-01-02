@@ -1,6 +1,7 @@
 import * as T from '../../../vendor/three.module.js'
 import {mulberry32} from '../../core/rng.js'
 let atlas
+export function releaseAlpineTexture(){atlas?.dispose()}
 export function alpineMap(){
  if(atlas)return atlas
  const texture=new T.TextureLoader().load(globalThis.images?.alpes||'assets/alpes.png')
@@ -16,6 +17,12 @@ export function alpineSky(){
   side:T.BackSide,depthWrite:false,
   vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying vec3 dir;uniform sampler2D alps;uniform vec3 mist;uniform float flash,storm;
+  vec3 moon(vec3 sky,vec3 d,vec3 axis,float size,vec3 tint){
+   vec3 q=(d-normalize(axis))/size;
+   float r=length(q);
+   float light=.54+.21*q.x+.22*q.y+.07*sin(8.*q.y+sin(q.x*7.));
+   return mix(sky,tint*light+sky*.36,1.-smoothstep(.96,1.,r));
+  }
   void main(){
    vec3 d=normalize(dir);
    vec2 uv=vec2(atan(d.x,-d.z)/3.141593+.43,.265+1.91*d.y);
@@ -23,6 +30,11 @@ export function alpineSky(){
    c=mix(c,vec3(.105,.205,.41),smoothstep(.88,1.4,uv.y));
    float sun=pow(max(0.,dot(d,normalize(vec3(.864,.133,-.505)))),210.);
    c+=vec3(2.,1.24,.54)*sun;
+   c=moon(c,d,vec3(-.72,.126,-.67),.046,vec3(1.38,1.14,.91));
+   c=moon(c,d,vec3(-.62,.17,-.76),.022,vec3(.9,1.18,1.4));
+   c=moon(c,d,vec3(-.48,.196,-.86),.013,vec3(1.5,1.01,.71));
+   float seam=abs(d.y-.21-.116*d.x-.003*sin(d.x*36.)-.001*sin(d.x*89.));
+   c+=vec3(.39,.63,.92)*exp(-seam*530.)*smoothstep(.1,.8,-d.z)*smoothstep(-.4,.15,d.x);
    c=mix(c,vec3(.23,.36,.52)*(.16+dot(c,vec3(.20,.50,.30))),storm);
    c+=flash*vec3(.34,.61,.89);
    gl_FragColor=vec4(mix(mist,c,smoothstep(-.061,.08,d.y)),1.);

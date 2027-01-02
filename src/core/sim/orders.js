@@ -61,7 +61,8 @@ export function updateUnitOrder(game, u, dt) {
       if (updateMovement(game, u, dt)) { popOrderQueue(game, u); }
       break;
     case 'attackMove':
-      if (u.targetId) { u.state = 'attacking'; break; } // combatTick gère l'attaque
+      if (u.targetId) { u.state = 'attacking'; u.resumeMarch=true; break; }
+      if(u.resumeMarch){setPath(game,u,o.x,o.z);u.resumeMarch=false;} // combatTick gère l'attaque
       u.state = 'moving';
       if (updateMovement(game, u, dt)) { popOrderQueue(game, u); }
       break;

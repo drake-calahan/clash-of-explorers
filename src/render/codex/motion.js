@@ -1,3 +1,4 @@
+import {animateGuard} from './master.js'
 import * as T from '../../../vendor/three.module.js'
 const ramp=(t,a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
 
@@ -160,7 +161,7 @@ export function pose(r,e,game,time,dt,actual){
  if(!p.chest){updateBends();return}
  if(riding)for(const {s,leg,shin,foot} of p.feet){
     leg.rotation.set(-.9,0,s*.381);shin.rotation.x=1.275;foot.rotation.x=-.35
- }else for(const {s,leg,shin,foot} of p.feet){
+ }else if(!r._outremerPose || flying || fall>.04) for(const {s,leg,shin,foot} of p.feet){
     plant(leg,shin,foot,phase+(s>0?0:.5),move,.824+bob-.037*guard-.13*fall,.814,.171,(-s*.152*guard)*(1-move))
     leg.rotation.z=s*(.054+.123*guard*(1-move))
     foot.rotation.y=.128*s
@@ -182,20 +183,17 @@ export function pose(r,e,game,time,dt,actual){
   p.cape.rotation.set(.066+.38*move+.062*sin(wind)+.12*attack-pitch*.36,.116*sin(wind-.9)+.249*turn,.073*cos(wind))
   p.hem.rotation.set(.056+move*(.245+.171*sin(t-1.11))+.112*sin(wind-1.27),.106*cos(wind-1.09),.087*sin(wind-.916))
  }
+ // Let the contact solver own the two arms. Archery and falls use the original clips.
+ if(r._outremerPose && !bow && !cross && fall<=.04){
+   if(p.wingL){p.wingL.rotation.z=.45+sin(time*7.7+e.id)*.56;p.wingR.rotation.z=-p.wingL.rotation.z}
+   return
+ }
  const [l,h]=p.arms
  const swing=cos(t)*move*(1-guard)
  reach(l,-.414,.054+.23*guard-.062*recoil,.217+.237*guard-.125*swing)
  if(p.shield)p.shield.rotation.y=-1.417+.924*guard-.169*move+.27*recoil
  if(p.style==='dane'){
-   // Fixed two-handed grasp along the wooden haft.
-   const ax=.222+.088*windup-.287*attack,ay=.071+.359*windup+.119*attack,az=.221+.097*attack
-   const dir=new T.Vector3(-.69+.38*windup+.11*attack,.839+.224*windup-.85*attack,.372-.758*windup+.709*attack).normalize()
-   reach(h,ax,ay,az)
-   const orientation=new T.Quaternion().setFromUnitVectors(unitY,dir)
-   h.hand.quaternion.multiply(orientation)
-   reach(l,ax+.365*dir.x,ay+.365*dir.y,az+.365*dir.z)
-   p.chest.rotation.y=.126+.53*windup-.545*attack+.097*sin(t)*move
-   p.head.rotation.y=-p.chest.rotation.y*.84
+    animateGuard(r,p,e,dt,time,actual,contact,hit,move,recoil)
  }else if(p.style==='twin'){
    const lead=r.combination?1:-1
    p.torso.position.y-=.064+.052*attack

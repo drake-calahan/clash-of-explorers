@@ -6,8 +6,9 @@ import {
   defOf, unitDef, buildingDef, makeBuilding, occupyBuilding, buildingTilesFree,
   nearWater, emit, findAnchor, snapToTile,
 } from './entity.js';
+import { reserve } from './front.js';
 import { setPath } from './sim/movement.js';
-import { computePop } from './sim/economy.js';
+import { computePop, queuedPopulation } from './sim/economy.js';
 import { canBuildAt } from './sim/convergence.js';
 import {
   FORMATIONS, makeFormationState, computeSlots, breakFormation, changeFormation,
@@ -58,6 +59,12 @@ export function execute(game, cmd, playerId) {
   const faction = game.factions[p.factionId];
 
   switch (cmd.type) {
+    case 'reserve': {
+      const result = reserve(game,p,cmd);
+      if (!result.ok) return result;
+      execute(game,{type:'attackMove',unitIds:result.unitIds,x:result.target.x,z:result.target.z},playerId);
+      return result;
+    }
     case 'move':
     case 'attackMove': {
       const units = ownedUnits(game, playerId, cmd.unitIds);
@@ -69,6 +76,7 @@ export function execute(game, cmd, playerId) {
           u.orderQueue.push(newOrder); // Shift : file d'ordres
           continue;
         }
+        u.resumeMarch=false;
         u.order = newOrder;
         u.orderQueue = cmd.queue ? u.orderQueue : [];
         u.targetId = null;
@@ -87,6 +95,7 @@ export function execute(game, cmd, playerId) {
         if (u.routing > 0) continue;
         const newOrder = { type: 'attack', targetId: target.id };
         if (cmd.queue && u.order) { u.orderQueue.push(newOrder); continue; }
+        u.resumeMarch=false;
         u.order = newOrder;
         u.orderQueue = cmd.queue ? u.orderQueue : [];
         u.targetId = target.id;
@@ -254,7 +263,7 @@ export function execute(game, cmd, playerId) {
       for (let i = 0; i < count; i++) {
         if (!canAfford(p, uDef.cost)) return err('ressources insuffisantes');
         computePop(game, p);
-        const queuedPop = b.queue.reduce((s, j) => s + (j.pop || 0), 0);
+        const queuedPop = queuedPopulation(game,p);
         if (p.popUsed + queuedPop + (uDef.pop || 1) > p.popCap) return err('population maximale atteinte');
         pay(p, uDef.cost);
         b.queue.push({
@@ -321,6 +330,12 @@ export function execute(game, cmd, playerId) {
       if (!units.length) return err('aucune unité sélectionnée');
       if (!game.formations) game.formations = new Map();
       const facing = cmd.facing || 0;
+      const previous=new Set(units.map(u=>u.formationGroup).filter(Boolean));
+      for(const groupId of previous){
+        const group=game.formations.get(groupId);
+        if(group && (group.unitIds.length!==units.length || group.unitIds.some(id=>!cmd.unitIds.includes(id))))
+          execute(game,{type:'formationBreak',groupId},playerId);
+      }
       const cx = cmd.x !== undefined ? cmd.x : units.reduce((a, u) => a + u.x, 0) / units.length;
       const cz = cmd.z !== undefined ? cmd.z : units.reduce((a, u) => a + u.z, 0) / units.length;
       // Groupe existant (mêmes unités) → changement de formation sans reset
@@ -344,7 +359,8 @@ export function execute(game, cmd, playerId) {
         if (u.routing > 0) continue; // même garde que la commande move
         const slot = state.slots.find(s => s.unitId === u.id);
         if (!slot) continue;
-        u.order = { type: 'move', x: slot.x, z: slot.z };
+        u.order = { type: cmd.attackMove?'attackMove':'move', x: slot.x, z: slot.z };
+        u.resumeMarch=false;u.orderQueue=[];
         // Marche physique vers le slot : setPath est INDISPENSABLE. Sans lui
         // u.path resterait null, updateMovement rendrait la main immédiatement
         // et popOrderQueue dépilerait l'ordre sans aucun déplacement.
@@ -360,7 +376,7 @@ export function execute(game, cmd, playerId) {
     case 'formationBreak': {
       // Ordre « rompre » : fin de cohésion, vitesses individuelles rendues.
       const st = game.formations && game.formations.get(cmd.groupId);
-      if (!st) return err('groupe de formation inconnu');
+      if (!st || st.unitIds.some(id=>game.entities.has(id)&&game.entities.get(id).owner!==playerId)) return err('groupe de formation inconnu');
       breakFormation(st);
       for (const id of st.unitIds) {
         const u = game.entities.get(id);

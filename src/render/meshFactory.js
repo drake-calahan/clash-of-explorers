@@ -49,6 +49,10 @@ const LOT3_BUILDING_BUILDERS = {
 
 // ---------- cache de matériaux ----------
 const matCache = new Map();
+export function clearMaterialCache() {
+  for (const material of matCache.values()) material.dispose();
+  matCache.clear();
+}
 export function mat(color, opts = {}) {
   const key = color + '|' + JSON.stringify(opts);
   if (!matCache.has(key)) {

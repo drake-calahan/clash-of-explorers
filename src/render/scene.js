@@ -3,15 +3,43 @@
 
 import * as THREE from '../../vendor/three.module.js';
 
-export function createScene(canvas) {
+import {alpineSky, releaseAlpineTexture} from './codex/weather.js';
+import {releaseForgeTexture} from './codex/rig.js';
+import {clearMaterialCache} from './meshFactory.js';
+
+// Three stores renderer callbacks on uploaded objects, including cached atlases.
+// Dispose before removing the entity group. Keep decoded images for the next upload.
+export function releaseBattleResources(scene, terrain) {
+  const resources = new Set(terrain?.textures);
+  scene.traverse(node => {
+    if (node.isInstancedMesh || node.isLight) resources.add(node);
+    if (node.geometry) resources.add(node.geometry);
+    if (node.skeleton) resources.add(node.skeleton);
+    if (!node.material) return;
+    for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+      if (resources.has(material)) continue;
+      resources.add(material);
+      for (const value of Object.values(material)) if (value?.isTexture) resources.add(value);
+      for (const uniform of Object.values(material.uniforms || {})) {
+        if (uniform.value?.isTexture) resources.add(uniform.value);
+      }
+    }
+  });
+  for (const resource of resources) resource.dispose?.();
+  clearMaterialCache();
+  releaseForgeTexture();
+  releaseAlpineTexture();
+}
+export function createScene(canvas,quality='high') {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const ratio=Math.min(window.devicePixelRatio,quality==='high'?2:1);
+  renderer.setPixelRatio(quality==='low'?ratio*.8:ratio);
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = quality!=='low';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -25,56 +53,33 @@ export function createScene(canvas) {
   scene.fog = new THREE.Fog(SKY_HORIZON.getHex(), 100, 360);
 
   // Ciel : grande sphère avec dégradé vertical (shader minimal)
-  const skyGeo = new THREE.SphereGeometry(900, 24, 12);
-  const skyMat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    uniforms: {
-      topColor: { value: SKY_TOP },
-      horizonColor: { value: SKY_HORIZON },
-    },
-    vertexShader: `
-      varying vec3 vPos;
-      void main() {
-        vPos = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: `
-      uniform vec3 topColor;
-      uniform vec3 horizonColor;
-      varying vec3 vPos;
-      void main() {
-        float h = normalize(vPos).y;
-        float t = smoothstep(-0.05, 0.55, h);
-        gl_FragColor = vec4(mix(horizonColor, topColor, t), 1.0);
-      }`,
-  });
-  const sky = new THREE.Mesh(skyGeo, skyMat);
-  sky.frustumCulled = false;
+  const sky = alpineSky();
+  sky.material.uniforms.mist.value.copy(SKY_HORIZON);
   scene.add(sky);
 
   // Lumières (r160 : unités physiques par défaut) — recette « heure dorée » look.json V2
-  const hemi = new THREE.HemisphereLight(0xd8e0ea, 0x6a5a40, 1.1); // look.json (était 1.2)
+  const hemi = new THREE.HemisphereLight(0xcbd6ed, 0x72574b, 1.18); // look.json (était 1.2)
   scene.add(hemi);
 
   const sun = new THREE.DirectionalLight(0xffe8c0, 3.0);
   sun.position.set(55, 75, 25); // angle bas : ombres longues et douces
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const resolution=quality==='high'?2048:1024;
+  sun.shadow.mapSize.set(resolution,resolution);
   sun.shadow.camera.near = 10;
   sun.shadow.camera.far = 260;
-  const S = 70;
+  const S = 38;
   sun.shadow.camera.left = -S;
   sun.shadow.camera.right = S;
   sun.shadow.camera.top = S;
   sun.shadow.camera.bottom = -S;
   sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.03;
+  sun.shadow.normalBias = 0.015;
   scene.add(sun);
   scene.add(sun.target);
 
   // Lumière ambiante chaude légère (rebond)
-  const fill = new THREE.DirectionalLight(0xffd9a0, 0.45);
+  const fill = new THREE.DirectionalLight(0xb0d9fc, 0.72);
   fill.position.set(-40, 30, -50);
   scene.add(fill);
 
@@ -89,6 +94,7 @@ export function createScene(canvas) {
 
   // Le soleil suit la cible de caméra pour des ombres nettes partout
   function updateSun(targetX, targetZ) {
+    sky.position.copy(camera.position);
     sun.position.set(targetX + 55, 75, targetZ + 25);
     sun.target.position.set(targetX, 0, targetZ);
     sun.target.updateMatrixWorld();

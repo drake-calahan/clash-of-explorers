@@ -67,9 +67,7 @@
 //   group.userData.wallBody = corps en torchis (mesh.userData.wallBody = true,
 //   matériau cloné dédié) ; group.userData.wallDebris = débris cachés
 //   (visible=false, userData.debrisTier 2/3).
-// - ANCRE MOBILE (great_nef) : lisible dans les deux états — packed (entities.js
-//   applatit scale.y à 0.35) : le rig couche le mât vers l'arrière et ferle la
-//   voile ; dépliée : voile gonflée, roue libre, drapeaux au vent.
+// - The mobile hull stays full size. The sail furls before the mast lowers.
 //
 // Écarts assumés vs références art :
 // - Neige des planches : suggérée par des arêtes de faîtage claires (matériau
@@ -459,7 +457,28 @@ export function buildGreatNef(ctx) {
     s2.rotation.y = -sx * 0.5; s2.rotation.z = sx * 0.25;
   }
   // ---------- pont + listeaux ----------
-  bx(4.4, 0.14, 7.2, M.wood, 0, 1.42, 0, root);
+  bx(4.4, 0.14, 7.2, M.woodD, 0, 1.41, 0, root);
+  for(let i=-8;i<=8;i++){
+    const plank=bx(.245,.035,7.17,i%3?M.wood:M.woodL,i*.258,1.485,0,root);
+    plank.receiveShadow=true;
+  }
+  // Raised strakes, tapering into the stem. The gunwale follows the hull, not the sail.
+  for(const side of [-1,1]){
+    const rail=[[-4.3,.06,2.1],[-3.4,1.79,1.87],[-2.2,2.4,1.72],[2.25,2.4,1.72],[3.51,1.72,1.87],[4.3,.06,2.21]];
+    for(let i=1;i<rail.length;i++){
+      const [z0,x0,y0]=rail[i-1],[z1,x1,y1]=rail[i];
+      for(const [dy,r,mat] of [[-.31,.195,M.wood],[-.12,.112,M.clothD],[0,.049,M.gold]]){
+        tube(side*x0,y0+dy,z0,side*x1,y1+dy,z1,r,mat,root,7);
+      }
+    }
+    for(let i=-2;i<=2;i++)roundShield(root,side*2.52,1.56,1.02*i,side*Math.PI/2,.424,i%2?M.clothD:M.cloth,M);
+    for(const z of [-2,1.9]){
+      const chestBase=grp(side*1.65,1.53,z,root);
+      bx(.65,.37,.93,M.woodD,0,.19,0,chestBase);
+      bx(.68,.09,.96,M.woodL,0,.43,0,chestBase);
+      for(const dz of [-.29,.29])bx(.7,.47,.045,M.iron,0,.25,dz,chestBase);
+    }
+  }
   for (let i = -2; i <= 2; i++) bx(4.42, 0.03, 0.08, M.woodD, 0, 1.5, i * 1.3, root);
   for (const sx of [-1, 1]) {
     bx(0.1, 0.12, 6.8, M.woodD, sx * 2.28, 1.62, 0, root);
@@ -475,9 +494,11 @@ export function buildGreatNef(ctx) {
       const tire = cy(0.72, 0.72, 0.16, 14, M.woodD, 0, 0, 0, pivot);
       tire.rotation.z = Math.PI / 2;
       const hub = cy(0.14, 0.14, 0.22, 8, M.iron, 0, 0, 0, pivot);
+      tor(.64,.045,M.iron,sx*.086,0,0,pivot).rotation.y=Math.PI/2;
+      tor(.19,.035,M.gold,sx*.116,0,0,pivot).rotation.y=Math.PI/2;
       hub.rotation.z = Math.PI / 2;
       for (let k = 0; k < 4; k++) {
-        const spoke = bx(0.07, 1.3, 0.07, M.wood, 0, 0, 0, pivot);
+        const spoke = bx(0.06, 1.25, 0.07, M.woodL, sx*.093, 0, 0, pivot);
         spoke.rotation.x = (k / 4) * Math.PI;
       }
       parts.wheels.push(pivot);
@@ -517,7 +538,7 @@ export function buildGreatNef(ctx) {
   // ---------- proue : tête de dragon sculptée + poupe : queue recourbée ----------
   const stem = cy(0.1, 0.16, 1.5, 6, M.woodD, 0, 1.9, 4.15, root);
   stem.rotation.x = -0.35;
-  parts.dragon = dragonHead(root, 0, 2.75, 4.15, 1.5, 0, M);
+  parts.dragon = dragonHead(root, 0, 2.77, 4.15, 2.05, 0, M);
   tube(0, 1.5, -4.1, 0, 2.3, -4.35, 0.09, M.woodD, root, 6);
   const curl = cn(0.1, 0.5, 6, M.woodD, 0, 2.55, -4.15, root);
   curl.rotation.x = 2.2;
@@ -557,14 +578,13 @@ export function buildGreatNef(ctx) {
   // ---------- animation (pure : time + e.id + e.packed + e.built) ----------
   function animate(rec, e, dt, time) {
     const idOff = ((e && e.id) || 0) * 0.37;
-    const packed = !!(e && e.packed);
-    // mât : couché vers la poupe quand l'ancre est repliée, léger tangage sinon
-    mastPivot.rotation.x = packed ? -1.25 : Math.sin(time * 0.9 + idOff) * 0.012;
-    // voile : ferlée packed, gonflée par le vent sinon
-    parts.sail.scale.y = packed ? 0.12 : 1 + Math.sin(time * 2.1 + idOff) * 0.03;
-    parts.sail.rotation.y = packed ? 0 : Math.sin(time * 1.3 + idOff) * 0.05;
-    // roues : rotation lente au repos déplié, figées packed
-    for (const wh of parts.wheels) wh.rotation.x = packed ? 0.4 : time * 0.25 + idOff;
+    const fold=rec?.fold??Number(!!e?.packed);
+    const furled=Math.min(1,fold*1.65);
+    const lowered=Math.max(0,(fold-.36)/.64);
+    mastPivot.rotation.x=-1.12*lowered+(1-fold)*Math.sin(time*.9+idOff)*.012;
+    parts.sail.scale.y=.12+(1-furled)*(.88+Math.sin(time*2.1+idOff)*.03);
+    parts.sail.rotation.y=(1-furled)*Math.sin(time*1.3+idOff)*.05;
+    for (const wh of parts.wheels) wh.rotation.x=(rec?.odometer||0)/.72;
     // boucliers : léger ballottement ; tête de dragon : hochement discret
     for (const s of parts.shields) s.pivot.rotation.x = Math.sin(time * 1.4 + s.phase + idOff) * 0.04;
     if (parts.dragon) parts.dragon.rotation.x = Math.sin(time * 0.7 + idOff) * 0.03;

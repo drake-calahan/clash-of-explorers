@@ -163,7 +163,7 @@ export function updateConvergence(game, dt) {
 
   // Éveil à 8 min : avant, les stèles sont inertes (pas de capture, pas de jauge).
   if (!c.awakened) {
-    if (game.time < STELE_AWAKEN_TIME) return;
+    if (!c.steles.length || game.time < (game.match?.front ? 15 : STELE_AWAKEN_TIME)) return;
     c.awakened = true;
     emit(game, 'stele_awakened', { count: c.steles.length });
   }

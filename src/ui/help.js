@@ -58,6 +58,7 @@ const COMMANDS_ROWS = [
   ['Glisser avec un mur sélectionné', 'Tracer une ligne de murs d\'un seul geste'],
   ['F1', 'Cette aide (Règles · Commandes · Codex · Conseils · Options)'],
   ['.', 'Sélectionner l\'ouvrier inactif suivant (et centrer la caméra)'],
+  ['C', 'Suivre une unité sélectionnée ou retrouver la vue tactique'],
   ['F2 / F4', 'Sélectionner toute l\'armée / tous les ouvriers'],
   ['Ctrl+1..9 puis 1..9', 'Assigner / rappeler un groupe de contrôle (double-tap = centrer)'],
   ['Espace', 'Centrer sur votre Ancrage'],
@@ -165,6 +166,14 @@ export class HelpOverlay {
       <h3>🎯 Objectif</h3>
       <p>Détruisez <b>l'Ancrage adverse</b> (château, Grande Nef, caravane… selon la faction).
       Chaque faction défend le sien : s'il tombe, son expédition est coupée du monde et la partie est perdue.</p>
+      ${g.convergence?.steles?.length ? `<h3>Convergence</h3>
+      <p>Les stèles s’éveillent après <b>${g.match.front?'15 secondes':'8 minutes'}</b>. Prenez deux des trois stèles et cumulez 240 secondes de contrôle. Une stèle contestée ou en cours de neutralisation ne rapporte rien. La troisième sécurise votre avance sans accélérer le décompte.</p>
+      <p>Pour prendre une stèle neutre, maintenez au moins <b>2 points de population</b> de combattants terrestres dans un rayon de 7 m pendant 10 secondes sans opposition. Un seul combattant adverse suffit à contester. Les ouvriers, engins de siège, bêtes de somme, unités en fuite, invisibles ou volantes ne comptent pas.</p>
+      <p>Cliquez sur Nord, Gué ou Sud pour voir le secteur. Un clic droit sur son nom y envoie votre sélection en attaque. Choisissez une formation au-dessus du panneau des ordres pour coordonner la marche.</p>` : ''}
+      ${g.match.front ? `<h3>Fer de lance</h3>
+      <p>La Garde et le Soutien attaquent le gué. La Percée part au ${g.map.spawns[0].x<g.convergence.steles[1].x?'sud':'nord'}. Sélectionnez un groupe à gauche, ou double-cliquez pour le retrouver. Sa barre indique les points de vie restants de ses membres en vie.</p>
+      <p>À 25 secondes, choisissez une stèle puis appelez un détachement à droite. Il part de votre base, rejoint le groupe du même nom et mobilise 6 places. Les trois choix partagent un délai de 55 secondes. Prévoyez des logements avant de remplir vos files de recrutement.</p>` : ''}
+      <p>Après 35 minutes, le temps de Convergence départage les camps, puis la proportion de vie restante de chaque Ancrage.</p>
       <h3>⛏ Ressources & raffinage</h3>
       <ul>
         <li><b>Nourriture</b> 🌾 et <b>bois</b> 🪵 : récoltés directement par vos ouvriers (clic droit sur la ressource).</li>
@@ -176,7 +185,7 @@ export class HelpOverlay {
         fermes (Royaume), jardins d'oasis et troupeaux (Perles).</li>
       </ul>
       <h3>👥 Population</h3>
-      <p>Chaque unité consomme de la population. Le plafond vient de vos <b>maisons/tentes</b> (+ l'Ancrage : +10, max absolu 200).
+      <p>Chaque unité consomme de la population. Le plafond vient de vos <b>maisons/tentes</b> et de votre Ancrage. Fer de lance accorde 30 places supplémentaires.
       À court de pop ? Construisez des maisons.</p>
       <h3>⚔ Combat : types de dégâts × classes d'armure</h3>
       <p>Les dégâts sont multipliés selon le type d'attaque et la classe d'armure de la cible

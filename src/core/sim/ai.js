@@ -15,7 +15,6 @@ function aiState(game, playerId) {
   if (!game.aiState) game.aiState = {};
   if (!game.aiState[playerId]) {
     game.aiState[playerId] = {
-      builtCounts: {},
       lastAttack: -999,
       wave: 0,
       buildAttempts: 0,
@@ -109,10 +108,10 @@ function rebalanceWorkers(game, p, workers, buildings) {
 
 // Séquence de construction désirée, dérivée des données de la faction
 function desiredSequence(faction) {
-  const foodB = faction.buildings.find(b => b.produces && b.produces.resource === 'food');
+  const foodB = faction.buildings.find(b => !b.nearWater && b.produces && b.produces.resource === 'food');
   const houseB = faction.buildings.find(b => (b.popCap || 0) > 0 && (b.tags || []).includes('house'));
   const barracksB = faction.buildings.find(b =>
-    (b.trains || []).some(t => {
+    b.id !== faction.anchor && (b.trains || []).some(t => {
       const u = faction.units.find(x => x.id === t);
       return u && !(u.tags || []).includes('worker') && !(u.tags || []).includes('elite');
     }));
@@ -132,7 +131,7 @@ function desiredSequence(faction) {
   ];
   // bâtiments de production avancée (élites, siège, soutien)
   for (const b of faction.buildings) {
-    if (b.isAnchor || (b.tags || []).includes('wall' || 'house')) continue;
+    if (b.isAnchor || (b.tags || []).some(t=>t==='wall'||t==='house')) continue;
     if (seq.some(s => s.def === b)) continue;
     if ((b.trains || []).length > 0) seq.push({ def: b, count: 1 });
   }
@@ -162,19 +161,24 @@ function tryBuild(game, p, faction, def, workers, anchor) {
 }
 
 function updateBuildOrder(game, p, faction, buildings, workers, anchor, ai) {
-  const underConstruction = buildings.some(b => b.built < 1);
-  if (underConstruction) return;
+  const site=buildings.find(b=>b.built<1);
+  if(site){
+    if (!workers.some(w=>w.order?.buildingId===site.id)) {
+      const relief=workers.find(w=>w.routing<=0 && w.order?.type!=='build');
+      if(relief)execute(game,{type:'assist',unitIds:[relief.id],buildingId:site.id},p.id);
+    }
+    return;
+  }
   const seq = desiredSequence(faction);
+  if(p.popUsed+6>p.popCap){
+    const house=faction.buildings.find(b=>b.popCap>0 && b.id!==faction.anchor);
+    if(house && tryBuild(game,p,faction,house,workers,anchor))return;
+  }
   for (const item of seq) {
     const built = buildings.filter(b => b.defId === item.def.id && b.built >= 1).length
       + buildings.filter(b => b.defId === item.def.id && b.built < 1).length;
-    const count = ai.builtCounts[item.def.id] || 0;
-    if (count >= item.count) continue;
-    if (built >= item.count) { ai.builtCounts[item.def.id] = item.count; continue; }
-    if (tryBuild(game, p, faction, item.def, workers, anchor)) {
-      ai.builtCounts[item.def.id] = count + 1;
-    }
-    return; // une construction à la fois
+    if (built >= item.count) continue;
+    if (tryBuild(game, p, faction, item.def, workers, anchor)) return;
   }
 }
 
@@ -183,11 +187,11 @@ function produceArmy(game, p, faction, buildings) {
     if (b.built < 1 || b.packed || b.queue.length > 0) continue;
     const bDef = buildingDef(game, b);
     if (!(bDef.trains || []).length) continue;
-    if (b.defId === faction.anchor) continue; // l'ancre ne produit que les ouvriers (géré ailleurs)
+    if (b.defId === faction.anchor && game.time < 45) continue;
     // unité la plus chère affordable (élite d'abord)
     const options = bDef.trains
       .map(id => defOf(game, p.factionId, id))
-      .filter(u => u && canAfford(p, u.cost))
+      .filter(u => u && u.damage > 0 && !u.tags?.includes("worker") && canAfford(p, u.cost))
       .filter(u => (u.requires || []).every(r => hasCompletedBuilding(game, p.id, r)))
       .sort((a, b2) => costSum(b2.cost) - costSum(a.cost));
     if (options.length === 0) continue;
@@ -202,14 +206,18 @@ function updateAttack(game, p, army, enemyAnchor, ai) {
   if (army.length >= 4 && armyValue >= threshold && game.time - ai.lastAttack > 30) {
     ai.lastAttack = game.time;
     ai.wave++;
-    const shuffled = army.slice().sort(() => game.rng.float() - 0.5);
+    const shuffled = army.slice();
+    for(let i=shuffled.length-1;i>0;i--) {
+      const j=game.rng.int(0,i);
+      [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+    }
     const attackers = shuffled.slice(0, Math.max(4, Math.ceil(army.length * 0.7)));
     execute(game, {
       type: 'attackMove',
       unitIds: attackers.map(u => u.id),
       x: enemyAnchor.x, z: enemyAnchor.z,
     }, p.id);
-    emit(game, 'ai_wave', { owner: p.id, wave: ai.wave, size: attackers.length });
+    emit(game, 'ai_wave', { owner: p.id, wave: ai.wave, size: attackers.length, unitIds: attackers.map(u => u.id) });
   }
 }
 
@@ -244,7 +252,8 @@ export function updateAI(game, playerId) {
   // 1. production d'ouvriers (via l'Ancrage)
   const workerDef = faction.units.find(u =>
     (u.tags || []).includes('worker') && (u.trainsAt || []).includes(faction.anchor));
-  const targetWorkers = 14;
+  const level = game.match?.difficulty ?? 1;
+  const targetWorkers = [9,14,18][level];
   if (workerDef && workers.length < targetWorkers && anchor.queue.length === 0 && anchor.built >= 1 && !anchor.packed) {
     execute(game, { type: 'train', buildingId: anchor.id, defId: workerDef.id }, playerId);
   }
@@ -262,6 +271,47 @@ export function updateAI(game, playerId) {
   produceArmy(game, p, faction, buildings);
 
   // 5. attaque / défense
-  updateAttack(game, p, army, enemyAnchor, ai);
+  const objectives = game.convergence?.steles;
+  if (objectives?.length && (game.match?.front || game.time>425)) {
+    if(game.time >= (ai.reviewAt||0)) {
+      ai.reviewAt=game.time+[18,10,6][level];
+      const scoring = owner => objectives.filter(s=>s.owner===owner && !s.contested && !s.neutralizing).length >= 2;
+      const behind = scoring(3-p.id);
+      const lanes = objectives.map((s,i)=>{
+        const ours=s.owner===p.id;
+        const pressure=s.contested||s.neutralizing;
+        const priority = pressure && ours ? 7 : ours ? 0 : s.owner ? (level===2?5:3) : 5;
+        const count=army.filter(u=>dist(u.x,u.z,s.x,s.z)<10).length;
+        // Under pressure, break the lead by cutting the lightly defended crossing.
+        const hostile = s.owner && !ours;
+        const interrupt = behind && hostile && level>0;
+        const guards = interrupt ? game.spatial.queryCircle(s.x,s.z,11,
+          e=>e.type==='unit' && e.owner===3-p.id && !e.dead).length : 0;
+        const score = interrupt ? 11-Math.min(4,guards*.65) : priority;
+        return {s,i,score:score-Math.min(3,count*.45)+(i===1?.4:0)};
+      }).sort((a,b)=>b.score-a.score);
+      if (game.match.front && game.time>=p.reserveAt) {
+        const lane=lanes[0].i;
+        const company = level===0 ? 1 : (lanes[0].s.owner ? ai.wave%2 : 2);
+        if(execute(game,{type:'reserve',company,lane},p.id).ok) ai.wave++;
+      }
+      if(game.time<12) return;
+      const threat=game.spatial.queryCircle(anchor.x,anchor.z,23,e=>e.type==='unit'&&e.owner&&e.owner!==p.id&&!e.dead)[0];
+      const pool=army.filter(u=>u.routing<=0 && !u.targetId && (!u.order || u.order.type==='hold' || (level===2 && threat)));
+      const send=(point,n)=>{
+        pool.sort((a,b)=>dist(a.x,a.z,point.x,point.z)-dist(b.x,b.z,point.x,point.z));
+        const unitIds=pool.splice(0,n).map(u=>u.id);
+        if(unitIds.length) execute(game,{type:'attackMove',unitIds,x:point.x,z:point.z},p.id);
+      };
+      if (threat) send(threat,level===2?9:4);
+      const owned=lanes.filter(l=>l.s.owner===p.id && !l.s.contested && !l.s.neutralizing).length;
+      if (owned>=2 && enemyAnchor && pool.length>6) send(enemyAnchor,pool.length-4);
+      if(lanes[0].score>0 && pool.length>=1) {
+        const split=level>0 && !behind && lanes[1]?.score>0 && pool.length>=6;
+        send(lanes[0].s,split?Math.ceil(pool.length*.62):pool.length);
+        if(split) send(lanes[1].s,pool.length);
+      }
+    }
+  } else updateAttack(game, p, army, enemyAnchor, ai);
   updateDefense(game, p, army, anchor);
 }

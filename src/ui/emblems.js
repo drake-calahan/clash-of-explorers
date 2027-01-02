@@ -12,10 +12,10 @@ export const EMBLEMS = {
 };
 
 export const FACTION_ROLES = {
-  vikings: 'Exploration · embuscade · base mobile',
-  empire: 'Masse ordonnée · technologie · ravitaillement',
-  kingdom: 'Élite lourde · siège · entretien coûteux',
-  desert: 'Mobilité · immortels · early aggressif',
+  vikings: 'Déplacez la Grande Nef et frappez depuis les bois.',
+  empire: 'Tenez la ligne avec vos lances à feu et vos relais de ravitaillement.',
+  kingdom: 'Brisez les rangs à cheval et financez vos élites en or.',
+  desert: 'Harcelez à cheval. Les Immortels reviennent une fois à la base.',
 };
 
 // ---------------------------------------------------------------------------
@@ -115,6 +115,9 @@ export const ICONS = {
     `<path d="M4 9.6h3.4L12 5.4v13.2l-4.6-4.2H4Z" fill="${ACCENT}" fill-opacity=".12"/>` +
     `<path d="M15.2 9.4c1.6 1.4 1.6 3.8 0 5.2"/>` +
     `<path d="M17.8 6.8c3 2.8 3 7.6 0 10.4"/>`
+  ),
+  muted: svg(
+    '<path d="M4 9.6h3.4L12 5.4v13.2l-4.6-4.2H4Z M15 9l6 6m0-6-6 6"/>'
   ),
   quit: svg( // door + outgoing arrow
     `<path d="M13.4 4.5H6.6v15h6.8"/>` +

@@ -33,12 +33,13 @@
         <div id="minimap-label">Outremer</div>
       </div>
 
-      <div id="messages"></div>
+      <div id="companies" hidden></div><div id="ranks" hidden></div><div id="front-panel"></div><div id="call"></div><button id="follow">C · Combat</button>
+      <div id="messages" role="log" aria-label="Journal de bataille"></div>
       <div id="alert-banner" class="hidden"></div>
 
       <div id="bottom-bar">
         <div id="selection-panel">
-          <div id="sel-empty">Aucune sélection</div>
+          <div id="sel-empty"><strong>Ordres de bataille</strong><br>F2 &nbsp; Armée &nbsp; · &nbsp; F4 &nbsp; Ouvriers<br>Espace &nbsp; Base &nbsp; · &nbsp; F1 &nbsp; Aide<br>P &nbsp; Pause et sauvegarde</div>
           <div id="sel-content" class="hidden"></div>
         </div>
         <div id="command-panel"></div>
@@ -52,19 +53,16 @@
     <!-- ===== Menu principal ===== -->
     <div id="menu">
       <div id="menu-inner">
-        <h1>CLASH <span class="gold">OF</span> EXPLORERS</h1>
-        <div id="menu-subtitle">Outremer, le Continent-Miroir — STR tactique 3D · 1v1 · solo contre IA</div>
-        <p id="menu-lore">
-          Tous les 500 ans, les trois lunes s'alignent : <em>la Convergence</em>. La mer se fend,
-          <em>la Passe</em> s'ouvre, et Outremer surgit — un continent qui n'aurait jamais dû exister.
-          Quatre civilisations y plantent leur <strong>Ancrage</strong> avant que le portail ne se referme.
-          Détruisez l'Ancrage adverse : son expédition sera coupée du monde.
-        </p>
-
+        <div id="brand">OUTREMER &nbsp; / &nbsp; ASTRA 01</div><h1>CLASH <span class="gold">OF</span> EXPLORERS</h1>
+        <div id="menu-subtitle">Escarmouche &nbsp; · &nbsp; 1 contre 1 &nbsp; · &nbsp; Solo</div>
         <div id="menu-section-title">Choisissez votre civilisation</div>
         <div id="faction-cards"></div>
 
         <div id="menu-row">
+          <div class="menu-field"><label for="quality">Graphismes</label><select id="quality"><option value="high">Élevés</option><option value="medium">Équilibrés</option><option value="low">Légers</option></select></div>
+          <div class="menu-field"><label for="start-mode">Déploiement</label><select id="start-mode"><option value="front">Fer de lance</option><option value="classic">Fondation</option></select></div>
+          <div class="menu-field"><label for="bank">Rive</label><select id="bank"><option value="west">Ouest</option><option value="east">Est</option></select></div>
+          <div class="menu-field"><label for="difficulty">Commandement IA</label><select id="difficulty"><option value="0">Recrue</option><option value="1" selected>Capitaine</option><option value="2">Stratège</option></select></div>
           <div class="menu-field">
             <label for="enemy-select">Adversaire (IA)</label>
             <select id="enemy-select"></select>
@@ -76,7 +74,7 @@
           <div class="menu-field">
             <label for="map-select">Carte</label>
             <select id="map-select">
-              <option value="trois_lunes" selected>Le Gué des Trois Lunes (M1)</option>
+              <option value="trois_lunes" selected>Gué des Trois Lunes</option>
               <option value="procgen">Escarmouche procédurale</option>
             </select>
           </div>
@@ -90,13 +88,15 @@
           </div>
         </div>
 
-        <button id="btn-start">⚔ Prendre la Passe</button>
-
+        <div id="briefing"></div>
+        <button id="btn-start">Entrer en bataille</button> <button id="continue" hidden>Reprendre</button>
+        <button id="btn-studio" aria-haspopup="dialog">Atelier des unités</button>
+        <div id="resume-error" role="alert"></div>
         <details id="menu-help">
           <summary>Commandes & conseils</summary>
           <div id="help-grid"></div>
         </details>
-        <div id="menu-footer">Zéro dépendance · Three.js r160 vendorisé · simulation 10 Hz déterministe · <span id="menu-version">MVP 0.1</span></div>
+        <div id="menu-footer">P &nbsp; Pause et sauvegarde &nbsp; · &nbsp; C &nbsp; Caméra de combat &nbsp; · &nbsp; F1 &nbsp; Aide</div>
       </div>
     </div>
 
@@ -111,8 +111,11 @@
       </div>
     </div>
 
-    <div id="loading">Chargement des civilisations…</div>
+    <div id="loading" role="status">Chargement du moteur…</div>
   </div>
+  <script>window.addEventListener('error',function(e){
+    if(e.target instanceof HTMLScriptElement)document.getElementById('loading').textContent='Moteur indisponible. Vérifiez la connexion puis rechargez la page.';
+  },true)</script>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>
