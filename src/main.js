@@ -6,7 +6,7 @@ import { createGame, tick, DT } from './core/game.js';
 import { execute } from './core/commands.js';
 import { unitDef, buildingDef, defOf, dist, findAnchor, makeUnit, applyDamage, buildingTilesFree, snapToTile } from './core/entity.js';
 import { altAt, WATER_LEVEL } from './core/mapgen.js';
-import { createScene } from './render/scene.js';
+import { createScene, releaseBattleResources } from './render/scene.js';
 import { RTSCamera } from './render/camera.js';
 import { createTerrain } from './render/terrain.js';
 import { EntityRenderer } from './render/entities.js';
@@ -21,11 +21,13 @@ import { Tips } from './ui/tips.js';
 import { EMBLEMS, FACTION_ROLES } from './ui/emblems.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { InputController } from './input.js';
-import { GameAudio } from './audio.js';
+import { GameAudio, contactMix } from './audio.js';
+import { openStudio } from './ui/studio.js';
 
 const SPEEDS = [0.5, 1, 1.5, 2, 3];
 
 const state = {
+  inSight: pos=>fogVisibleAt(state.game,pos.x,pos.z),
   factions: null,
   game: null,
   sceneKit: null,
@@ -60,26 +62,53 @@ const state = {
 const $ = (id) => document.getElementById(id);
 
 // ---------- boot ----------
-async function boot() {
+import {saveMatch,readMatch,restoreMatch} from './core/checkpoint.js';
+import {commandPost,crossings} from './ui/front.js';
+const slot='outremer.beta1';
+function save(){
+  if(!state.game||state.game.over)return;
+  const c=state.camera;
   try {
-    const fetchJson = (p) => fetch(p).then(r => {
+    localStorage.setItem(slot,saveMatch(state.game,state.config,state.stats,state.post?.tacticalCamera() || {x:c.target.x,z:c.target.z,yaw:c.yaw,pitch:c.pitch,distance:c.distance}));
+    $('continue').hidden=false;
+    state.autoSave=state.game.time+30;
+  }catch{state.autoSave=Infinity;state.hud.message('Sauvegarde locale indisponible','error')}
+}
+window.addEventListener('pagehide',save);
+window.addEventListener('keydown',e=>{
+  if(e.code==='KeyC' && state.running && !e.repeat && !state.help?.isOpen && !e.ctrlKey) $('follow').click();
+});
+async function boot() {
+  $('loading').textContent='Chargement des civilisations…';
+  try {
+    const fetchJson = (p) => globalThis.localData?.[p] ? Promise.resolve(globalThis.localData[p]) : fetch(p).then(r => {
       if (!r.ok) throw new Error('HTTP ' + r.status + ' sur ' + p);
       return r.json();
     });
     state.factions = await loadFactions(fetchJson);
-    // Carte canonique M1 (optionnelle : repli procédural si absente)
+    $('loading').textContent='Lecture du Gué des Trois Lunes…';
     state.mapData = await fetchJson('data/maps/trois_lunes.json').catch(() => null);
   } catch (err) {
     $('loading').textContent = 'Erreur de chargement des données : ' + err.message;
     console.error(err);
     return;
   }
+  state.audio.setMuted(state.settings.muted===true);
   buildMenu();
+  if(!state.mapData){
+    $('map-select').querySelector('[value="trois_lunes"]').disabled=true;
+    $('map-select').value='procgen';
+    $('map-select').onchange();
+    $('resume-error').textContent='Le Gué est indisponible. Rechargez la page ou jouez en escarmouche procédurale.';
+  }
   $('loading').classList.add('hidden');
   $('menu').classList.remove('hidden');
 }
 
 function buildMenu() {
+  const quality=$('quality');
+  if(['high','medium','low'].includes(state.settings.quality))quality.value=state.settings.quality;
+  quality.onchange=()=>{state.settings.quality=quality.value;saveSettings(state.settings)};
   const cards = $('faction-cards');
   cards.innerHTML = '';
   for (const f of Object.values(state.factions)) {
@@ -144,7 +173,7 @@ function buildMenu() {
     <div><b>Double-clic</b> Tout le même type à l'écran</div>
     <div><b>Clic droit</b> Ordre contextuel (déplacer / attaquer / récolter / assister / réparer)</div>
     <div><b>Maj + clic droit</b> Ajouter l'ordre à la file</div>
-    <div><b>A</b> puis clic = attaque-déplacement</div>
+    <div><b>A</b> puis clic droit = attaque-déplacement</div>
     <div><b>S</b> Stop · <b>H</b> Tenir position</div>
     <div><b>B</b> Menu construction (touches 1-9) · <b>murs</b> : glisser = ligne</div>
     <div><b>F1</b> Aide en jeu (règles, commandes, codex, options)</div>
@@ -155,9 +184,25 @@ function buildMenu() {
     <div><b>-</b> / <b>=</b> Vitesse de partie (×0.5 à ×3)</div>
     <div><b>WASD</b> / bords = caméra · <b>Molette</b> zoom</div>
     <div><b>Q</b>/<b>E</b> rotation · <b>Glisser milieu</b> inclinaison</div>
-    <div><b>P</b> Pause · <b>M</b> Son · <b>Échap</b> Annuler</div>
-    <div><b>Objectif</b> Détruire l'Ancrage adverse 🏰</div>`;
+    <div><b>C</b> Suivre une unité · <b>P</b> Pause et sauvegarde locale</div>
+    <div><b>Renforts</b> Choisissez la stèle en haut, puis le détachement à droite. Clic droit sur une stèle pour y envoyer la sélection.</div>
+    <div><b>M</b> Son · <b>Échap</b> Annuler</div>
+    <div><b>Objectif</b> Détruire l'Ancrage adverse ou tenir deux stèles pendant 240 s cumulées sur le Gué des Trois Lunes</div>`;
 
+  try{$('continue').hidden=!localStorage.getItem(slot)}catch{}
+  $('continue').onclick=()=>{
+    try {
+      const file=readMatch(localStorage.getItem(slot));
+      startGame(file.config,file);
+    }catch(err){$('resume-error').textContent='Impossible de reprendre. '+err.message;}
+  };
+  $('btn-studio').onclick = () => {
+    try { openStudio(state.factions); }
+    catch {
+      $('om02')?.remove();
+      $('resume-error').textContent='Atelier indisponible. Vérifiez WebGL et l’accélération graphique du navigateur.';
+    }
+  };
   $('btn-start').onclick = () => {
     const seed = $('seed-input').value.trim() || ('outremer-' + Math.floor(Math.random() * 1e9));
     let enemy = $('enemy-select').value;
@@ -167,23 +212,36 @@ function buildMenu() {
     }
     const size = Number($('size-select').value);
     const mapId = $('map-select').value;
-    startGame({ playerFaction: state.selectedFaction, enemyFaction: enemy, seed, size, mapId });
+    startGame({ playerFaction: state.selectedFaction, enemyFaction: enemy, seed, size, mapId,
+      east:mapId==='trois_lunes' && $('bank').value==='east',
+      front:mapId==='trois_lunes' && $('start-mode').value==='front', difficulty:Number($('difficulty').value) });
   };
 
   // La taille ne s'applique qu'à la carte procédurale
   const mapSelect = $('map-select');
   const syncSizeState = () => {
     const procgen = mapSelect.value === 'procgen';
-    $('size-select').disabled = !procgen;
+    $('size-select').parentElement.hidden=!procgen;
+    $('seed-input').parentElement.hidden=!procgen;
+    $('start-mode').parentElement.hidden=procgen;
+    $('bank').parentElement.hidden=procgen;
+    const flank=$('bank').value==='east'?'nord':'sud';
+    $('briefing').textContent=procgen?'Développez votre base et détruisez l’Ancrage adverse. Départage après 35 min.':
+    ($('start-mode').value==='front'?'Deux détachements au gué, un au '+flank+'. Renforts dès 25 s. ':'Construisez votre base. Les stèles s’éveillent après 8 min. ')+
+    'Tenez deux stèles pendant 240 s cumulées ou détruisez l’Ancrage adverse.';
     $('seed-input').disabled = !procgen;
   };
-  mapSelect.onchange = syncSizeState;
+  mapSelect.onchange = $('start-mode').onchange = $('bank').onchange = syncSizeState;
   syncSizeState();
 }
 
 // ---------- cycle de vie d'une partie ----------
 function cleanupGame() {
   state.running = false;
+  state.post?.destroy();
+  state.post=null;
+  $('game-canvas').style.cursor='';
+  document.body.classList.remove('in-action');
   if (state.rafId) cancelAnimationFrame(state.rafId);
   state.rafId = null;
   if (state.input) { state.input.detach(); state.input = null; }
@@ -191,37 +249,62 @@ function cleanupGame() {
   if (state.buildMenu) { state.buildMenu.destroy(); state.buildMenu = null; }
   state.tips = null;
   if (state.hud) { state.hud.destroy(); state.hud = null; }
+  if (state.sceneKit) releaseBattleResources(state.sceneKit.scene,state.terrain);
   if (state.entities) { state.entities.dispose(); state.entities = null; }
   if (state.particles) { state.particles.clear(); state.particles = null; }
   if (state.impacts) { state.impacts.clear(); state.impacts = null; }
   state.hoofFx.clear();
   if (state.sceneKit) {
+    window.removeEventListener('resize',state.sceneKit.onResize);
+    state.camera?.listeners.abort();
     state.sceneKit.renderer.dispose();
     state.sceneKit = null;
   }
   state.game = null;
   state.terrain = null;
   state.camera = null;
+  state.minimap?.listeners.abort();
   state.minimap = null;
+  state.steleMarkers=null;
   $('end-screen').classList.add('hidden');
 }
 
-function startGame(config) {
+function startGame(config,snapshot) {
+  try {
+    if(config.mapId==='trois_lunes'&&!state.mapData)throw Error('Carte du Gué indisponible. Rechargez la page.');
+    $('resume-error').textContent='';
+    beginBattle(config,snapshot);
+  } catch(error) {
+    cleanupGame();
+    $('menu').classList.remove('hidden');
+    $('resume-error').textContent=/webgl|context/i.test(error.message)?
+      'WebGL indisponible. Activez l’accélération graphique et relancez votre navigateur.':
+      'Partie indisponible. '+error.message;
+  }
+}
+
+function beginBattle(config,snapshot) {
   cleanupGame();
   state.config = config;
   state.stats = { trained: 0, lost: 0, killed: 0, built: 0 };
   state.paused = false;
   state.acc = 0;
   state.endShown = false;
+  state.anchorThreat=false;
+  state.fogTimer=state.anchorAlertTimer=state.tipsTimer=0;
 
   const useM1 = config.mapId === 'trois_lunes' && state.mapData;
-  const game = createGame({
+  const options = {
+    front:config.front,difficulty:config.difficulty,
     seed: config.seed,
     factions: state.factions,
     playerFactionId: config.playerFaction,
     enemyFactionId: config.enemyFaction,
-    mapOpts: useM1 ? { mapData: state.mapData } : { w: config.size, h: config.size },
-  });
+    mapOpts: useM1 ? { mapData: state.mapData, east:config.east } : { w: config.size, h: config.size },
+  };
+  const game=snapshot?restoreMatch(snapshot,options):createGame(options);
+  state.stats=snapshot?.stats||state.stats;
+  state.autoSave=game.time+30;
   state.game = game;
   // préférences persistées
   state.settings = loadSettings();
@@ -230,7 +313,7 @@ function startGame(config) {
 
   // rendu
   const canvas = $('game-canvas');
-  const sceneKit = createScene(canvas);
+  const sceneKit = createScene(canvas,$('quality').value);
   state.sceneKit = sceneKit;
   const terrain = createTerrain(game, sceneKit.scene);
   state.terrain = terrain;
@@ -238,7 +321,11 @@ function startGame(config) {
   const mapH = game.map.h * game.map.tileSize;
   const camera = new RTSCamera(sceneKit.camera, canvas, mapW, mapH);
   state.camera = camera;
-  const spawn = game.map.spawns[0];
+  const side = config.east ? -1 : 1;
+  const spawn = snapshot?.camera || (game.match.front ? {x:game.convergence.steles[1].x-5*side,z:game.convergence.steles[1].z+side} : game.map.spawns[0]);
+  camera.distance=camera.desiredDistance=spawn.distance??(game.match.front?22:38);
+  camera.pitch=camera.desiredPitch=spawn.pitch??(game.match.front?.66:.96);
+  camera.yaw=camera.desiredYaw=spawn.yaw??(config.east?Math.PI-.35:-.35);
   camera.centerOn(spawn.x, spawn.z);
   camera.target.set(spawn.x, 0, spawn.z);
   camera.desiredTarget.set(spawn.x, 0, spawn.z);
@@ -302,9 +389,12 @@ function startGame(config) {
     onPause: () => togglePause(),
     onMute: () => {
       const m = state.audio.toggleMute();
+      state.hud.setMuted(m);
+      state.settings.muted=m;
+      saveSettings(state.settings);
       state.hud.message(m ? 'Son coupé' : 'Son activé', '', 1.5);
     },
-    onQuit: () => { cleanupGame(); $('menu').classList.remove('hidden'); },
+    onQuit: () => { save();cleanupGame(); $('menu').classList.remove('hidden'); },
     onCenter: (x, z) => camera.centerOn(x, z),
     // ----- QoL -----
     onIdleWorker: () => { if (state.input) state.input.selectNextIdleWorker(); },
@@ -327,7 +417,10 @@ function startGame(config) {
 
   const hud = new HUD(game, actions);
   state.hud = hud;
+  hud.setSelection([]);
   hud.setSpeed(state.speed);
+  hud.setMuted(state.audio.muted);
+  hud.showPause(false);
   const help = new HelpOverlay(game, {
     onClose: () => {},
     onSettingChange: actions.onSettingChange,
@@ -352,9 +445,15 @@ function startGame(config) {
 
   $('menu').classList.add('hidden');
   $('end-screen').classList.add('hidden');
-  hud.message(`Bienvenue sur Outremer, ${state.factions[config.playerFaction].shortName} ! Détruisez l'Ancrage ${state.factions[config.enemyFaction].shortName}.`, 'good', 6);
-  hud.message('Vos ouvriers sont près de la Grande Nef / de l\'Ancrage. Clic droit sur un arbre ou un filon pour récolter.', '', 7);
-
+  state.post=commandPost(state);
+  if(snapshot){state.paused=true;hud.showPause(true);}
+  else if(game.match.front){
+    hud.message('Protégez votre Ancrage · Espace pour le retrouver', 'good',5);
+    for(const e of game.entities.values())if(e.type==='unit' && e.owner===1 && unitDef(game,e)?.tags?.includes('worker')){
+      const res=[...game.resources].filter(n=>n.amount>0 && n.resType===(e.id%2?'wood':'food')).sort((a,b)=>dist(e.x,e.z,a.x,a.z)-dist(e.x,e.z,b.x,b.z))[0];
+      if(res)execute(game,{type:'gather',unitIds:[e.id],nodeId:res.id},1);
+    }
+  }else hud.message("Développez votre base et détruisez l’Ancrage adverse.",'good',5);
   state.running = true;
   state.lastFrame = performance.now();
   state.rafId = requestAnimationFrame(frame);
@@ -364,6 +463,7 @@ function togglePause() {
   if (!state.running || !state.game || state.game.over) return;
   state.paused = !state.paused;
   state.hud.showPause(state.paused);
+  if(state.paused)save();
 }
 
 // vitesse de partie : - / = (ou clic sur l'indicateur)
@@ -403,29 +503,37 @@ function frame(now) {
   }
   const alpha = state.paused || game.over || helpOpen ? 1 : Math.min(1, state.acc / DT);
 
+  const delta=state.paused||game.over||helpOpen?0:Math.min(.8,dtReal*state.speed);
+
+  state.post.update();
+  const close=state.entities.focus!=null;
+  state.terrain.fogMesh.material.opacity=close?.68:1;
+  state.sceneKit.scene.fog.near=close?7:100;
+  state.sceneKit.scene.fog.far=close?34:360;
   state.camera.update(dtReal);
   state.sceneKit.updateSun(state.camera.target.x, state.camera.target.z);
-  state.terrain.update(dtReal);
+  state.terrain.update(delta);
   // brouillard de guerre : rafraîchi 4×/s (texture + masquage des ressources)
   state.fogTimer -= dtReal;
   if (state.fogTimer <= 0) {
     state.fogTimer = 0.25;
     state.terrain.updateFog(game);
   }
-  state.entities.sync(alpha, dtReal);
+  state.entities.sync(alpha, delta);
   if (state.steleMarkers) updateSteleMarkers(state.steleMarkers, game, game.time);
-  state.particles.update(dtReal, state.sceneKit.camera);
-  if (state.impacts) state.impacts.update(dtReal);
+  state.particles.update(delta, state.sceneKit.camera,state.inSight);
+  if (state.impacts) state.impacts.update(delta,state.inSight);
   // traînées lumineuses des projectiles en vol
   for (const e of game.entities.values()) {
     if (e.type !== 'projectile' || e.dead) continue;
-    if (Math.random() < 0.6) {
+    if (delta>0 && fogVisibleAt(game,e.x,e.z) && Math.random() < 0.6) {
       state.particles.spawn('trail', e.x, altAt(game.map, e.x, e.z) + 1.0, e.z, { count: 1 });
     }
   }
   consumeEvents();
-  updateHoofDust(dtReal, game);
-  updateBuildingDamageFx(dtReal, game);
+  if(game.time>=state.autoSave)save();
+  updateHoofDust(delta, game);
+  updateBuildingDamageFx(delta, game);
   // filet de sécurité : si l'event game_over a été perdu (cap d'events, purge),
   // on détecte la fin directement sur l'état
   if (game.over && !state.endShown) onGameOver(game.over);
@@ -434,6 +542,7 @@ function frame(now) {
   state.hud.update(dtReal);
   state.minimap.update(dtReal, state.camera);
   state.sceneKit.renderer.render(state.sceneKit.scene, state.sceneKit.camera);
+  state.input.refreshInspection();
 }
 
 // ---------- events de simulation -> feedback ----------
@@ -484,7 +593,7 @@ function updateHoofDust(dtReal, game) {
   const fx = state.hoofFx;
   let followed = 0;
   for (const u of game.entities.values()) {
-    if (u.type !== 'unit' || u.dead || u.owner === 0) continue;
+    if (u.type !== 'unit' || u.dead || u.owner === 0 || u.stealthActive) continue;
     const def = unitDef(game, u);
     if (!def || !(def.tags || []).includes('cavalry')) continue;
     const prev = fx.get(u.id);
@@ -493,7 +602,10 @@ function updateHoofDust(dtReal, game) {
       const speed = Math.hypot(u.x - prev.x, u.z - prev.z) / Math.max(dtReal, 1e-3);
       const camDist = Math.hypot(state.camera.target.x - u.x, state.camera.target.z - u.z);
       if (speed > 3 && camDist < 55 && fogVisibleAt(game, u.x, u.z)) {
-        state.impacts.spawnHoofDust(u.x, u.z, altAt(game.map, u.x, u.z), Math.min(2, speed / 5));
+        const height=altAt(game.map,u.x,u.z),water=game.map.waterLevel??WATER_LEVEL;
+        if(height<water){
+          state.particles.spawn('water_drop',u.x,water+.05,u.z,{count:3,up:1.35,speed:1.2,floorY:water,killOnFloor:true});
+        }else state.impacts.spawnHoofDust(u.x,u.z,height,Math.min(2,speed/5));
         cur.t = 0.14;
         followed++;
       }
@@ -509,22 +621,28 @@ function updateHoofDust(dtReal, game) {
   }
 }
 
+const localFeedback = new Set(['building_placed','building_complete','unit_trained',
+  'deposit','refined','rout','ambush','brace','hero_slain','respawn']);
 function consumeEvents() {
   const game = state.game;
   if (!game || game.events.length === 0) return;
   const events = game.events;
   game.events = [];
   for (const ev of events) {
+    // Strategic objectives are public. Local feedback follows the current sight mask.
+    if (ev.owner !== 1 && ev.x != null && !fogVisibleAt(game,ev.x,ev.z)
+        && localFeedback.has(ev.type)) continue;
     switch (ev.type) {
       case 'shot':
-        state.audio.playEvent('shot');
+        if(fogVisibleAt(game,ev.x,ev.z)) state.audio.playEvent('shot', contactMix(state.camera,ev));
         if (ev.sourceId) state.entities.onSwing(ev.sourceId);
         break;
       case 'swing':
-        state.audio.playEvent('swing');
+        if(fogVisibleAt(game,ev.x,ev.z)) state.audio.playEvent('swing', contactMix(state.camera,ev));
         if (ev.sourceId) state.entities.onSwing(ev.sourceId);
         break;
       case 'hit': {
+        if (ev.projectile === 'fire' || ev.projectile === 'stone') break;
         // Aucun effet hors vision (brouillard de guerre — mandat V2)
         if (!fogVisibleAt(game, ev.x, ev.z)) break;
         const y = altAt(game.map, ev.x, ev.z) + 1.1;
@@ -533,12 +651,18 @@ function consumeEvents() {
         const target = ev.targetId ? game.entities.get(ev.targetId) : null;
         const tdef = target ? (target.type === 'unit' ? unitDef(game, target) : buildingDef(game, target)) : null;
         const tTags = (tdef && tdef.tags) || [];
+        const src = game.entities.get(ev.sourceId);
+        const seen = src && fogVisibleAt(game,src.x,src.z) && !src.stealthActive;
+        const dx = seen ? ev.x-src.x : 0, dz = seen ? ev.z-src.z : 0;
         const camDist = Math.hypot(state.camera.target.x - ev.x, state.camera.target.z - ev.z);
+        let material;
         if (state.impacts && target && target.type === 'unit'
             && (tdef.armorClass === 'heavy' || tTags.includes('elite') || tTags.includes('hero') || tTags.includes('cavalry'))) {
-          state.impacts.spawnSteelImpact(ev.x, y, ev.z, 0, 0, camDist);
+          material = 'steel';
+          state.impacts.spawnSteelImpact(ev.x, y, ev.z, dx, dz, camDist);
         } else if (state.impacts && target && target.type === 'building' && t === 'pierce') {
-          state.impacts.spawnWoodImpact(ev.x, y, ev.z, 0, 0, camDist);
+          material = 'wood';
+          state.impacts.spawnWoodImpact(ev.x, y, ev.z, dx, dz, camDist);
         } else {
           // KI-25 (cycle 6) : les impacts génériques hit_* (cibles non lourdes)
           // receives aussi une taille écran minimale au zoom tactique — sans
@@ -548,10 +672,11 @@ function consumeEvents() {
           const minPx = { slash: 6, pierce: 6, blunt: 7, fire: 8, magic: 8 }[hitType];
           state.particles.spawn('hit_' + hitType, ev.x, y, ev.z, { count: 4, minScreenPx: minPx });
         }
-        state.audio.playEvent('hit');
+        state.audio.playEvent('hit', contactMix(state.camera,ev,material));
         break;
       }
       case 'miss': {
+        if (ev.projectile) break; // The landing event owns this effect.
         // Flèche tombant à l'eau : couronne + onde (si visible)
         if (state.impacts && ev.x !== undefined && fogVisibleAt(game, ev.x, ev.z)) {
           const wl = game.map.waterLevel ?? WATER_LEVEL;
@@ -560,6 +685,7 @@ function consumeEvents() {
         break;
       }
       case 'impact': {
+        if (ev.directHit && ev.kind !== 'fire' && ev.kind !== 'stone') break;
         if (!fogVisibleAt(game, ev.x, ev.z)) break;
         const alt = altAt(game.map, ev.x, ev.z);
         const wl = game.map.waterLevel ?? WATER_LEVEL;
@@ -577,7 +703,7 @@ function consumeEvents() {
           state.particles.spawn(ev.splash > 0 ? 'dust' : 'hit_blunt', ev.x, y, ev.z,
             { count: ev.splash > 0 ? 10 : 4, scale: ev.splash > 0 ? 1.6 : 1, minScreenPx: 7 });
         }
-        state.audio.playEvent('impact');
+        state.audio.playEvent('impact', contactMix(state.camera,ev,alt < wl - .02 ? 'water' : ev.kind));
         break;
       }
       case 'brace_riposte': {
@@ -585,9 +711,10 @@ function consumeEvents() {
         if (!state.impacts || !fogVisibleAt(game, ev.x, ev.z)) break;
         const t = ev.targetId ? game.entities.get(ev.targetId) : null;
         const px = t ? t.x : ev.x, pz = t ? t.z : ev.z;
+        if (!fogVisibleAt(game,px,pz) || t?.stealthActive) break;
         const y = altAt(game.map, px, pz) + 1.1;
         state.impacts.spawnSteelImpact(px, y, pz, 0, 0, 0);
-        state.audio.playEvent('hit');
+        state.audio.playEvent('hit', contactMix(state.camera,ev,'steel'));
         break;
       }
       case 'charge_impact': {
@@ -598,7 +725,7 @@ function consumeEvents() {
         const camDist = Math.hypot(state.camera.target.x - ev.x, state.camera.target.z - ev.z);
         state.impacts.spawnSteelImpact(ev.x, alt + 1.0, ev.z, 0, 0, camDist);
         state.particles.spawn('dust', ev.x, alt + 0.3, ev.z, { count: ev.fall ? 10 : 5, scale: ev.fall ? 2.0 : 1.2 });
-        state.audio.playEvent('hit');
+        state.audio.playEvent('hit', contactMix(state.camera,ev,'steel'));
         break;
       }
       case 'fall': {
@@ -616,8 +743,10 @@ function consumeEvents() {
       }
       case 'death':
         state.entities.notifyDeath(ev.id);
-        state.particles.spawn('death', ev.x, altAt(game.map, ev.x, ev.z) + 0.6, ev.z);
-        state.audio.playEvent('death');
+        if(fogVisibleAt(game,ev.x,ev.z)){
+          state.particles.spawn('death', ev.x, altAt(game.map, ev.x, ev.z) + 0.6, ev.z);
+          state.audio.playEvent('death');
+        }
         if (ev.owner === 1 && ev.kind === 'unit') state.stats.lost++;
         if (ev.owner === 2 && ev.kind === 'unit') state.stats.killed++;
         break;
@@ -629,7 +758,7 @@ function consumeEvents() {
           if (state.tips) {
             const def = defOf(game, game.players[1].factionId, ev.defId);
             if (def && (def.tags || []).includes('wall')) {
-              state.tips.maybe('wall_line', 'Astuce murs : avec un mur choisi dans le menu <b>B</b>, <b>glissez</b> pour tracer toute une ligne d\'un seul geste.');
+              state.tips.maybe('wall_line', 'Pour tracer une ligne de murs, choisissez le mur avec B puis faites glisser la souris.');
             }
           }
         }
@@ -641,7 +770,7 @@ function consumeEvents() {
           state.audio.playEvent('building_complete');
           state.hud.renderCommands();
           if (state.tips && def && (def.trains || []).length > 0) {
-            state.tips.maybe('first_production', 'Caserne terminée ! Sélectionnez-la puis <b>clic droit</b> sur le sol pour poser son <b>point de ralliement</b> (sur un arbre = les nouvelles unités récolteront seules).', '', 8);
+            state.tips.maybe('first_production', 'Caserne terminée. Sélectionnez-la puis faites un clic droit au sol pour fixer le ralliement.', '', 8);
           }
         }
         state.particles.spawn('build', ev.x, altAt(game.map, ev.x, ev.z) + 1, ev.z, { count: 10 });
@@ -658,7 +787,7 @@ function consumeEvents() {
         state.particles.spawn('deposit', ev.x, altAt(game.map, ev.x, ev.z) + 1, ev.z, { count: 4 });
         state.audio.playEvent('deposit', { owner: ev.owner });
         if (ev.owner === 1 && state.tips) {
-          state.tips.maybe('first_gather', 'Première ressource déposée ! Vos <b>nouveaux ouvriers partent récolter seuls</b> (option F1 › Options). Clic droit sur une ressource = récolte directe.');
+          state.tips.maybe('first_gather', 'Premier dépôt. Clic droit sur une ressource pour y affecter les ouvriers. Réglages de récolte dans F1.');
           if ((ev.res === 'ironOre' || ev.res === 'goldOre')) {
             const faction = game.factions[game.players[1].factionId];
             const hasRefinery = [...game.entities.values()].some(b => {
@@ -667,7 +796,7 @@ function consumeEvents() {
               return d.refines && d.refines.input === ev.res;
             });
             if (!hasRefinery) {
-              state.tips.maybe('ore_no_refinery', 'Le minerai brut ne sert à rien sans <b>raffinerie</b> ! Construisez-en une (touche B) pour transformer le brut en fer/or.', 'warn', 8);
+              state.tips.maybe('ore_no_refinery', 'Construisez une raffinerie avec B pour transformer le minerai brut en fer ou en or.', 'warn', 8);
             }
           }
         }
@@ -695,24 +824,23 @@ function consumeEvents() {
         break;
       // Phase 5 — Convergence / stèles / formations
       case 'stele_awakened':
-        state.hud.setAlert('Les stèles des gués s\'éveillent — tenez deux stèles pour la Convergence', 6);
-        state.audio.playEvent('alert');
+        state.hud.message('Capture · 2 points de population militaire au sol pendant 10 s sans opposition', '', 6);
         break;
       case 'stele_captured':
-        if (ev.owner === 1) state.hud.message('Stèle capturée — la Convergence avance', 'good', 3);
-        else state.hud.message('L\'ennemi a capturé une stèle !', 'warn', 3);
+        if (ev.owner === 1) state.hud.message(crossings[ev.steleIndex]+' · Stèle capturée', 'good', 3);
+        else state.hud.message(crossings[ev.steleIndex]+' · Stèle prise par l’ennemi', 'warn', 3);
         state.audio.playEvent('click');
         break;
       case 'stele_lost':
-        if (ev.oldOwner === 1) state.hud.message('Vous perdez une stèle !', 'warn', 3);
-        else state.hud.message('L\'ennemi perd une stèle', 'good', 2.5);
+        if (ev.oldOwner === 1) state.hud.message(crossings[ev.steleIndex]+' · Stèle perdue', 'warn', 3);
+        else state.hud.message(crossings[ev.steleIndex]+' · Stèle neutralisée', 'good', 2.5);
         break;
       case 'stele_contested':
-        state.hud.message('Stèle contestée — rendement suspendu', '', 2.5);
+        state.hud.message(crossings[ev.steleIndex]+' · Stèle contestée', '', 2.5);
         break;
       case 'convergence_alert': {
-        const who = ev.owner === 1 ? 'Votre' : 'La Convergence ennemie atteint';
-        state.hud.setAlert(`${who} Convergence : ${ev.threshold} / 240 s`, 5);
+        const who = ev.owner === 1 ? 'Votre Convergence' : 'Convergence ennemie';
+        state.hud.setAlert(`${who} · ${ev.threshold} / 240 s`, 5);
         state.audio.playEvent('alert');
         break;
       }
@@ -721,6 +849,7 @@ function consumeEvents() {
         state.audio.playEvent('alert');
         break;
       case 'formation_set':
+        if (ev.owner !== 1) break;
         state.hud.message(`Formation ${ev.formationId} — ${ev.count} unités`, '', 2);
         break;
       case 'formation_broken':
@@ -767,14 +896,12 @@ function consumeEvents() {
         if (ev.owner === 1) state.hud.message('Déplacement bloqué (terrain ou bâtiment)', 'error', 3);
         break;
       case 'ai_wave': {
-        let pos = null;
-        for (const e of game.entities.values()) {
-          if (e.type === 'unit' && e.owner === 2 && !e.dead) { pos = { x: e.x, z: e.z }; break; }
-        }
-        state.hud.setAlert(`⚔ Vague ennemie détectée (vague ${ev.wave}) ! (clic = centrer)`, 4,
-          pos ? pos.x : undefined, pos ? pos.z : undefined);
+        const pos = ev.unitIds?.map(id=>game.entities.get(id)).find(e=>e && !e.dead &&
+          !e.stealthActive && fogVisibleAt(game,e.x,e.z));
+        if (!pos) break;
+        state.hud.setAlert('Troupes ennemies en marche · Cliquer pour centrer',4,pos.x,pos.z);
         state.audio.playEvent('alert');
-        if (state.tips) state.tips.maybe('first_enemy', 'L\'ennemi arrive ! <b>F2</b> sélectionne toute votre armée, <b>A</b> puis clic droit = attaque-déplacement. Surveillez votre <b>moral</b>.', 'warn', 8);
+        if (state.tips) state.tips.maybe('first_enemy', 'F2 sélectionne votre armée. Appuyez sur A puis faites un clic droit pour avancer en combattant.', 'warn', 8);
         break;
       }
       case 'ai_error':
@@ -803,12 +930,13 @@ function checkAnchorAlert(dt) {
   let threatened = false;
   for (const e of game.entities.values()) {
     if (e.dead || e.owner === 1 || e.owner === 0 || e.type !== 'unit') continue;
-    if (dist(e.x, e.z, anchor.x, anchor.z) < 28) { threatened = true; break; }
+    if (dist(e.x,e.z,anchor.x,anchor.z)<28 && state.entities.meshes.get(e.id)?.group.visible) { threatened=true;break; }
   }
-  if (threatened) {
-    state.hud.setAlert('🚨 Votre Ancrage est attaqué ! (clic = centrer)', 2.5, anchor.x, anchor.z);
+  if (threatened && !state.anchorThreat) {
+    state.hud.setAlert('Ennemis près de votre Ancrage · Cliquer pour centrer',4,anchor.x,anchor.z);
     state.audio.playEvent('alert');
   }
+  state.anchorThreat=threatened;
 }
 
 // ---------- astuces contextuelles (une seule fois chacune) ----------
@@ -830,13 +958,13 @@ function checkTips(dt) {
     } else army++;
   }
   if (game.time > 20 && idleWorkers >= 3) {
-    tips.maybe('idle_workers', `${idleWorkers} ouvriers inactifs ! Touche <b>.</b> pour les sélectionner un par un, ou le bouton ⛏ en haut.`);
+    tips.maybe('idle_workers', `${idleWorkers} ouvriers inactifs. Appuyez sur la touche point pour les sélectionner un par un.`);
   }
   if (game.time > 45 && workers === 0) {
     tips.maybe('no_workers', 'Plus aucun ouvrier ! Formez-en à votre Ancrage (sélectionnez-le, panneau de droite).', 'warn');
   }
   if (p.popUsed >= p.popCap && game.time > 30) {
-    tips.maybe('pop_cap', 'Population maximale atteinte ! Construisez des maisons/tentes (touche <b>B</b>).', 'warn');
+    tips.maybe('pop_cap', 'Population maximale atteinte ! Construisez des maisons/tentes (touche B).', 'warn');
   }
   if (game.time > 60 && army === 0) {
     tips.maybe('no_army', 'Aucune unité militaire ! Construisez une caserne puis formez des soldats.', 'warn');
@@ -848,6 +976,7 @@ function onGameOver(ev) {
   const game = state.game;
   if (state.endShown) return; // idempotent
   state.endShown = true;
+  try {localStorage.removeItem(slot);$('continue').hidden=true}catch{}
   const draw = ev.winner === 0;
   const victory = ev.winner === 1;
   state.audio.playEvent(victory ? 'game_over_victory' : 'game_over_defeat');
@@ -865,18 +994,19 @@ function onGameOver(ev) {
     case 'convergence':
       subtitle = victory
         ? `Votre Convergence est accomplie (240 s). L'expédition ${playerName} maîtrise les gués.`
-        : `La Convergence ${enemyName} est accomplie (240 s). Vos stèles sont perdues.`;
+        : `${enemyName} a cumulé 240 s de contrôle. Contestez une stèle adverse pour ramener ce camp sous deux stèles actives.`;
       break;
     case 'abandon':
       subtitle = victory ? `L'expédition ${enemyName} a abandonné.` : `Vous avez abandonné la partie.`;
       break;
     default:
       if (ev.reason && ev.reason.startsWith('tiebreak_')) {
-        subtitle = `Au terme de 35 minutes, départage : ${ev.reason.replace('tiebreak_35min_', '')}.`;
+        subtitle = 'Après 35 minutes, '+(draw?'les deux camps sont à égalité.':
+          (victory?'vous remportez':'vous perdez')+' le départage '+(ev.reason.endsWith('seconds')?'au temps de Convergence.':'à la proportion de vie des Ancrages.'));
       } else {
         subtitle = victory
           ? `L'Ancrage ${enemyName} est détruit. Votre expédition ${playerName} reste maîtresse d'Outremer.`
-          : `Votre Ancrage est détruit. L'expédition ${playerName} est coupée du monde…`;
+          : 'Votre Ancrage est détruit. Gardez une réserve près de la base et revenez avec Espace dès l’alerte.';
       }
   }
   $('end-subtitle').textContent = subtitle;
@@ -885,7 +1015,9 @@ function onGameOver(ev) {
     Durée : <b>${mins}:${secs.toString().padStart(2, '0')}</b><br>
     Unités formées : <b>${state.stats.trained}</b> · perdues : <b>${state.stats.lost}</b><br>
     Ennemis tués : <b>${state.stats.killed}</b> · bâtiments construits : <b>${state.stats.built}</b><br>
-    Graine de la carte : <b>${game.seed}</b>`;
+    ${game.convergence.steles.length?'Convergence &nbsp; '+Math.floor(game.convergence.seconds[1]+1e-6)+' – '+Math.floor(game.convergence.seconds[2]+1e-6)+' s<br>':''}
+    <b id="end-seed"></b>`;
+  $('end-seed').textContent=game.seed;
   $('end-screen').classList.remove('hidden');
   state.paused = true;
 }
@@ -902,14 +1034,12 @@ $('btn-menu').onclick = () => {
 // débloque l'audio au premier geste utilisateur (politique navigateurs)
 window.addEventListener('pointerdown', () => state.audio.ensure(), { once: true });
 
-// Handle de debug / tests (CDP, console) : état + primitives de simulation.
-// Exposé UNIQUEMENT en local (localhost/127.0.0.1) ou avec ?debug=1 — la page
-// publique (GitHub Pages) ne l'expose pas.
-const __debugPublic = location.search.includes('debug=1')
-  || ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
-if (__debugPublic) {
+// Public query strings must never enable test commands.
+const localTest = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+  || (location.protocol==='file:' && new URLSearchParams(location.search).get('debug')==='1');
+if (localTest) {
   window.__COE = {
-    state, execute, tick, DT,
+    state, execute, tick, DT, frame,
     debug: { makeUnit, applyDamage, defOf, findAnchor, unitDef, buildingDef, dist, buildingTilesFree, snapToTile,
       altAt: (x, z) => altAt(state.game.map, x, z), WATER_LEVEL },
     get input() { return state.input; },

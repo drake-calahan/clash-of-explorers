@@ -3,6 +3,7 @@ import * as T from '../../../vendor/three.module.js'
 
 // The material index is constant across each triangle.
 let atlas
+export function releaseForgeTexture(){atlas?.dispose()}
 function forgeMap(){
  if(!atlas){
    atlas=new T.TextureLoader().load(globalThis.images?.forge||'assets/forge.png')

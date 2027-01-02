@@ -327,11 +327,12 @@ export function createImpactEffects({ scene, particles }) {
   // Ne met à jour QUE les quads dédiés (anneaux, marques, traits) ; les
   // particules billboard sont mises à jour par particles.update(dt, camera),
   // appel existant dans main.js, inchangé.
+  let visible;
   function updatePool(pool, dt, anim) {
     for (let i = pool.active.length - 1; i >= 0; i--) {
       const r = pool.active[i];
       r.life -= dt;
-      if (r.life <= 0) {
+      if (r.life <= 0 || (visible && !visible(r.mesh.position))) {
         r.mesh.visible = false;
         pool.free.push(r.mesh);
         pool.active.splice(i, 1);
@@ -341,7 +342,8 @@ export function createImpactEffects({ scene, particles }) {
     }
   }
 
-  function update(dt) {
+  function update(dt,inSight) {
+    visible=inSight;
     updatePool(rings, dt, (r, k) => {
       r.mesh.scale.setScalar(r.from + (r.to - r.from) * (1 - k));
       r.mesh.material.opacity = r.opacity * k;

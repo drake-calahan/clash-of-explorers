@@ -21,7 +21,7 @@ export class Tips {
     if (!s.tipsEnabled || this.seen.has(key)) return false;
     this.seen.add(key);
     this._dirty = true;
-    this.hud.message('💡 ' + text, type, duration);
+    this.hud.message(text, type, duration);
     this._flush();
     return true;
   }
@@ -36,6 +36,7 @@ export class Tips {
 
   reset() {
     this.seen.clear();
+    this._dirty = true;
     this._flush();
   }
 }

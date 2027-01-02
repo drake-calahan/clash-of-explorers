@@ -12,7 +12,8 @@ export function defOf(game, factionId, defId) {
 export function isUnitDef(def) { return def && def.trainsAt !== undefined; }
 
 let idCounter = 1;
-export function resetIds() { idCounter = 1; }
+export function resetIds(start=1) { idCounter = start; }
+export function peekId() { return idCounter; }
 export function nextId() { return idCounter++; }
 
 export function makeUnit(game, owner, factionId, def, x, z) {
@@ -202,7 +203,8 @@ export function applyDamage(game, target, amount, source, opts = {}) {
       }
     }
   }
-  emit(game, 'hit', { x: target.x, z: target.z, amount: Math.round(amount * 10) / 10, targetId: target.id, dmgType: opts.dmgType });
+  emit(game, 'hit', { x: target.x, z: target.z, amount: Math.round(amount * 10) / 10, targetId: target.id, dmgType: opts.dmgType,
+    sourceId: source?.id, projectile: opts.projectile });
   if (target.hp <= 0) killEntity(game, target, source);
 }
 
@@ -239,13 +241,13 @@ export function killEntity(game, e, source) {
         o.morale = Math.max(0, o.morale - 18);
         o.lastMoraleCause = 'chefDeath';
       }
-      emit(game, 'hero_slain', { owner: e.owner });
+      emit(game, 'hero_slain', { owner: e.owner, x: e.x, z: e.z });
     }
     // Immortels : revient une fois
     if (def && def.respawn && !e.respawnUsed) {
       game.respawnQueue.push({
         owner: e.owner, factionId: e.factionId, defId: e.defId,
-        time: def.respawn.delay, hpPct: def.respawn.hpPct,
+        time: def.respawn.delay, hpPct: def.respawn.hpPct, company:e.company,
       });
       emit(game, 'respawn_scheduled', { owner: e.owner, defId: e.defId, delay: def.respawn.delay });
     }

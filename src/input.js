@@ -100,7 +100,10 @@ export class InputController {
   _pickEntity(e) {
     const ndc = this._ndc(e);
     this.raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), this.camera.camera);
-    const hits = this.raycaster.intersectObjects(this.entities.group.children, true);
+    // Three.js raycasting includes invisible descendants. Only pick live, visible models.
+    const models=[];
+    for(const rec of this.entities.meshes.values())if(rec.group.visible)models.push(rec.group);
+    const hits = this.raycaster.intersectObjects(models, true);
     for (const h of hits) {
       let o = h.object;
       while (o) {
@@ -124,7 +127,7 @@ export class InputController {
       const nodeIds = h.object.userData.nodeIds;
       if (!nodeIds) continue;
       const node = this.game.resources.find(n => n.id === nodeIds[h.instanceId] && n.amount > 0);
-      if (node) return node;
+      if (node && !this.terrain.nodeInstance.get(node.id)?.fogHidden) return node;
     }
     return null;
   }
@@ -146,6 +149,7 @@ export class InputController {
   }
 
   _onMouseMove(e) {
+    this.overField=e.target===this.canvas;
     this.mouse.x = e.clientX; this.mouse.y = e.clientY;
     this.camera.setMouse(e.clientX, e.clientY);
     if (this.lineDrag) { this._updateLineDrag(e); return; }
@@ -159,7 +163,7 @@ export class InputController {
       }
     }
     if (this.ghost) this._updateGhost(e);
-    this._updateHoverTip(e);
+    if(!this.overField)this._hideHoverTip();
   }
 
   _onMouseUp(e) {
@@ -318,7 +322,7 @@ export class InputController {
     }
     // sol : déplacement ou attaque-déplacement (Maj = file d'ordres)
     const type = this.attackMoveMode ? 'attackMove' : 'move';
-    const res = execute(g, { type, unitIds, x: pt.x, z: pt.z, queue }, 1);
+    const res = this.march(unitIds,type,pt.x,pt.z,queue);
     if (!res.ok) this.hud.message(res.error, 'error');
     else if (queue) this.hud.message('Ordre ajouté à la file', '', 1.2);
     this.attackMoveMode = false;
@@ -326,6 +330,16 @@ export class InputController {
   }
 
   // ordre de déplacement depuis la minimap (clic droit)
+  march(unitIds,type,x,z,queue) {
+    if(!this.formation || queue || unitIds.length<2)
+      return execute(this.game,{type,unitIds,x,z,queue},1);
+    const origin=unitIds.reduce((v,id)=>{
+      const u=this.game.entities.get(id);v.x+=u.x/unitIds.length;v.z+=u.z/unitIds.length;return v;
+    },{x:0,z:0});
+    return execute(this.game,{type:'formation',formationId:this.formation,unitIds,x,z,
+      attackMove:type==='attackMove',facing:Math.atan2(x-origin.x,z-origin.z)},1);
+  }
+
   orderMoveAt(x, z, queue) {
     if (this._modalOpen()) return;
     const g = this.game;
@@ -333,7 +347,7 @@ export class InputController {
       .filter(en => en && !en.dead && en.owner === 1 && en.type === 'unit');
     if (units.length === 0) return;
     const type = this.attackMoveMode ? 'attackMove' : 'move';
-    const res = execute(g, { type, unitIds: units.map(u => u.id), x, z, queue: !!queue }, 1);
+    const res = this.march(units.map(u=>u.id),type,x,z,!!queue);
     if (!res.ok) this.hud.message(res.error, 'error');
     this.attackMoveMode = false;
     this.canvas.style.cursor = 'default';
@@ -687,6 +701,19 @@ export class InputController {
   }
 
   // ---------- QoL : infobulle de survol ----------
+  refreshInspection(){
+    let changed=false;
+    for(const id of this.selection){
+      const e=this.game.entities.get(id);
+      if(!e||e.dead||(e.owner!==1&&!this.entities.meshes.get(id)?.group.visible)){
+        this.selection.delete(id);changed=true;
+      }
+    }
+    if(changed)this._selectionChanged();
+    if(this.overField && !this.entities.focus && document.hasFocus()){
+      this._updateHoverTip({clientX:this.mouse.x,clientY:this.mouse.y});
+    }else this._hideHoverTip();
+  }
   _updateHoverTip(e) {
     const now = performance.now();
     if (now - this._lastHover < 120) return;
@@ -722,8 +749,8 @@ export class InputController {
     let x = e.clientX + 16, y = e.clientY + 16;
     if (x + w > window.innerWidth - 8) x = e.clientX - w - 12;
     if (y + h > window.innerHeight - 8) y = e.clientY - h - 12;
-    this.hoverTip.style.left = x + 'px';
-    this.hoverTip.style.top = y + 'px';
+    this.hoverTip.style.left = Math.max(8,x) + 'px';
+    this.hoverTip.style.top = Math.max(8,y) + 'px';
   }
 
   _hideHoverTip() {

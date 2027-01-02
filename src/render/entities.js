@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { createUnitMesh, createBuildingMesh, teamColor, mat } from './meshFactory.js';
 import { altAt } from '../core/mapgen.js';
 import { unitDef, buildingDef } from '../core/entity.js';
+import { groundHeight } from './ground.js';
 
 const PROJECTILE_STYLE = {
   arrow: { geo: new THREE.BoxGeometry(0.04, 0.04, 0.55), color: 0xd8c8a0 },
@@ -51,9 +52,10 @@ export class EntityRenderer {
     const g = new THREE.Group();
     const bg = new THREE.Mesh(this.barBgGeo, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.65, depthWrite: false }));
     bg.scale.x = width + 0.08;
-    const fill = new THREE.Mesh(this.barFillGeo, new THREE.MeshBasicMaterial({ color, depthWrite: false }));
+    const fill = new THREE.Mesh(this.barFillGeo, new THREE.MeshBasicMaterial({ color, transparent:true, depthWrite: false }));
     fill.scale.x = width;
     fill.position.z = 0.001;
+    fill.renderOrder = 1;
     g.add(bg, fill);
     g.position.y = y;
     g.renderOrder = 20;
@@ -81,6 +83,7 @@ export class EntityRenderer {
       // KI-22 : ordre 'YXZ' pour que la bascule de chute (rotation.x) soit
       // relative au facing (rotation.y) — l'unité tombe vers SON arrière.
       mesh.rotation.order = 'YXZ';
+      mesh.rotation.y=e.facing||0;
       this.group.add(mesh);
 
       // barre de vie + moral
@@ -88,7 +91,7 @@ export class EntityRenderer {
       // (les unités Codex ont des gabarits très variables — pierrier bas et
       // large, éléphant haut — : def.radius ne suffit plus). Repli sur
       // l'ancienne formule si la box est vide.
-      const bbox = new THREE.Box3().setFromObject(mesh);
+      const bbox = mesh.userData.parts?.geometry ? new THREE.Box3().setFromBufferAttribute(mesh.userData.parts.geometry.attributes.position) : new THREE.Box3().setFromObject(mesh);
       const modelH = (bbox.isEmpty() ? 0 : bbox.max.y - bbox.min.y);
       const barY = modelH > 0.3 ? bbox.max.y + 0.35 : 2.1 * Math.max(0.8, (def.radius || 0.45) / 0.45);
       const hpBar = this._makeBar(0.9, 0x5abf3a, barY);
@@ -97,11 +100,12 @@ export class EntityRenderer {
       mesh.add(hpBar.group, moraleBar.group);
 
       // anneau de sélection — couleur du champ de faction (direction artistique)
-      const ringCol = teamColor(game, e.owner, e.factionId).getHex();
+      const ringCol = e.owner===1 ? 0xffdc83 : 0xff755a;
       const ring = new THREE.Mesh(this.ringGeo, new THREE.MeshBasicMaterial({ color: ringCol, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
       const rScale = Math.max(0.8, (def.radius || 0.45) / 0.45);
       ring.scale.setScalar(rScale);
-      ring.position.y = 0.06;
+      ring.position.y = 0.15;
+      ring.material.toneMapped=false;
       ring.visible = false;
       ring.renderOrder = 6;
       mesh.add(ring);
@@ -139,7 +143,7 @@ export class EntityRenderer {
       mesh.add(ring);
 
       this.meshes.set(e.id, {
-        kind: 'building', group: mesh, def, hpBar, queueBar, ring,
+        kind: 'building', group: mesh, def, hpBar, queueBar, ring, heading:0,
         dead: false, baseScaleY: 1, owner: e.owner, factionId: e.factionId,
         corpseSpawned: false,
       });
@@ -166,7 +170,7 @@ export class EntityRenderer {
     const rec = this.meshes.get(id);
     if (rec) {
       if (spawnCorpse) this._spawnCorpse(rec);
-      this.group.remove(rec.group);
+      if(!rec.fallenModel)this.group.remove(rec.group);
       rec.group.traverse(o => {
         if (o.isMesh && o.geometry && !o.geometry.userData?.shared) {
           // géométries partagées (barres/anneaux) : ne pas disposer
@@ -183,16 +187,18 @@ export class EntityRenderer {
   }
 
   _spawnCorpse(rec) {
+    const {x,z}=rec.group.position;
+    if (!rec.group.visible || !inSight(this.game,x,z)) return;
     const g = new THREE.Group();
     const col = rec.kind === 'unit' ? 0x3a2f28 : 0x4a4a50;
     if (rec.kind === 'unit') {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 0.9), mat(col).clone());
-      body.position.y = 0.15;
-      body.castShadow = true;
-      g.add(body);
-      const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 0.5), mat(teamColor(this.game, rec.owner, rec.factionId).getHex()).clone());
-      cloth.position.y = 0.3;
-      g.add(cloth);
+      if (!rec.group.visible) return;
+      rec.fallenModel=true;
+      rec.ring.visible=rec.hpBar.group.visible=rec.moraleBar.group.visible=false;
+      const model=rec.group, joints=model.userData.parts;
+      const alt=altAt(this.game.map,model.position.x,model.position.z);
+      this.corpses.push({group:model,life:5,maxLife:5,fall:0,alt,pose:joints,dir:Math.cos(model.rotation.y)>0?1:-1});
+      return;
     } else {
       const fw = rec.group.userData.footprint?.w || 2;
       const fh = rec.group.userData.footprint?.h || 2;
@@ -262,7 +268,8 @@ export class EntityRenderer {
         const def = rec.def;
         const flying = (def.tags || []).includes('flying');
         const hover = flying ? 1.6 + Math.sin(this.time * 2.2 + e.id) * 0.18 : 0;
-        rec.group.position.y = alt + hover;
+        rec.group.position.y = groundHeight(game.map,px,pz) + hover;
+        rec.ground=game.map;
         // facing
         const targetFacing = e.facing || 0;
         let df = targetFacing - rec.group.rotation.y;
@@ -373,14 +380,26 @@ export class EntityRenderer {
         const hpPct = Math.max(0, e.hp / e.maxHp);
         rec.hpBar.fill.scale.x = rec.hpBar.width * hpPct;
         rec.hpBar.fill.material.color.setHex(hpPct > 0.5 ? 0x5abf3a : (hpPct > 0.25 ? 0xd8a02a : 0xc04a3a));
-        rec.hpBar.group.quaternion.copy(camQ);
+        rec.hpBar.group.quaternion.copy(rec.group.quaternion).invert().multiply(camQ);
+        rec.hpBar.fill.position.x=(rec.hpBar.fill.scale.x-rec.hpBar.width)*.5;
         const moralePct = e.moraleMax > 0 ? e.morale / e.moraleMax : 1;
         rec.moraleBar.fill.scale.x = rec.moraleBar.width * moralePct;
         rec.moraleBar.fill.material.color.setHex(moralePct > 0.6 ? 0x5a8ac0 : (moralePct > 0.3 ? 0xd8a02a : 0xc04a3a));
-        rec.moraleBar.group.quaternion.copy(camQ);
-        const showBars = this.selection.has(e.id) || hpPct < 0.999 || e.owner === 1 && e.state === 'attacking';
+        rec.moraleBar.group.quaternion.copy(rec.group.quaternion).invert().multiply(camQ);
+        rec.moraleBar.fill.position.x=(rec.moraleBar.fill.scale.x-rec.moraleBar.width)*.5;
+        const selected=this.selection.has(e.id);
+        const showBars = !this.focus && (selected || hpPct < .999);
+        if(this.focus && e.id!==this.focus && rec.group.visible){
+          const hero=game.entities.get(this.focus),cam=this.camera.position;
+          if(hero){
+            const dx=hero.x-cam.x,dz=hero.z-cam.z;
+            const t=((px-cam.x)*dx+(pz-cam.z)*dz)/(dx*dx+dz*dz+.001);
+            if(t>0 && t<(e.owner===hero.owner?.97:.865) && Math.hypot(px-cam.x-t*dx,pz-cam.z-t*dz)<(parts.mount?1.26:e.owner===hero.owner?.95:.77)) rec.group.visible=false;
+          }
+        }
+        rec.ring.visible=!this.focus&&this.selection.has(e.id);
         rec.hpBar.group.visible = showBars && rec.group.visible;
-        rec.moraleBar.group.visible = showBars && rec.group.visible && !(def.tags || []).includes('worker');
+        rec.moraleBar.group.visible = showBars && (selected || moralePct < .6) && rec.group.visible && !(def.tags || []).includes('worker');
       } else if (rec.kind === 'building') {
         rec.group.position.y = alt;
         // construction : échelle progressive
@@ -389,18 +408,37 @@ export class EntityRenderer {
           rec.group.scale.y = s;
           setOpacity(rec.group, 0.55 + 0.45 * e.built);
         } else {
-          rec.group.scale.y = e.packed ? 0.35 : 1;
+          rec.group.scale.y = 1;
           setOpacity(rec.group, 1);
         }
         // cristaux d'Ancrage qui tournoient, braises qui pulsent
         const ud = rec.group.userData;
+        if(rec.def.mobile){
+          const progress=Math.min(1,(e.packTimer||0)/rec.def.mobile.packTime);
+          rec.fold=e.packTarget==='pack'?progress:e.packTarget==='unpack'?1-progress:Number(!!e.packed);
+          const dx=px-(rec.anchorX??px),dz=pz-(rec.anchorZ??pz);
+          rec.anchorX=px;rec.anchorZ=pz;
+          const distance=Math.hypot(dx,dz);
+          if(distance>.00001 && dt>0){
+            const turn=Math.atan2(dx,dz)-rec.heading;
+            rec.heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*5));
+          }
+          const travel=dx*Math.sin(rec.heading)+dz*Math.cos(rec.heading);
+          rec.odometer=(rec.odometer||0)+travel;
+          rec.rolling=(rec.rolling||0)+(Math.min(1,distance/Math.max(.0001,dt))-(rec.rolling||0))*(1-Math.exp(-dt*7));
+          const chassis=rec.group.children[0];
+          chassis.rotation.y=rec.heading;
+          chassis.rotation.z=.017*rec.rolling*Math.sin(rec.odometer*3);
+          rec.group.position.y=groundHeight(game.map,px,pz);
+        }
         // animation des builders dédiés (phase 4 lot 1 : ancres héros —
         // drapeaux au vent, sphère armillaire en rotation, fumée de cheminée).
         // Contrat : rig.animate(rec, e, dt, time), transforms uniquement.
         if (ud.rig && ud.rig.animate) ud.rig.animate(rec, e, dt, this.time);
         if (ud.crystal) {
           ud.crystal.rotation.y += dt * 1.5;
-          ud.crystal.position.y += Math.sin(this.time * 2 + e.id) * 0.002;
+          rec.crystalY ??= ud.crystal.position.y;
+          ud.crystal.position.y = rec.crystalY+Math.sin(this.time*2+e.id)*.06;
         }
         if (ud.ember) {
           const s = 1 + Math.sin(this.time * 9 + e.id * 3) * 0.15;
@@ -451,25 +489,21 @@ export class EntityRenderer {
         const hpPct = Math.max(0, e.hp / e.maxHp);
         rec.hpBar.fill.scale.x = rec.hpBar.width * hpPct;
         rec.hpBar.fill.material.color.setHex(hpPct > 0.5 ? 0x5abf3a : (hpPct > 0.25 ? 0xd8a02a : 0xc04a3a));
-        rec.hpBar.group.quaternion.copy(camQ);
-        rec.hpBar.group.visible = this.selection.has(e.id) || hpPct < 0.999 || e.built < 1;
+        rec.hpBar.group.quaternion.copy(rec.group.quaternion).invert().multiply(camQ);
+        rec.hpBar.fill.position.x=(rec.hpBar.fill.scale.x-rec.hpBar.width)*.5;
+        rec.hpBar.group.visible = !this.focus && (this.selection.has(e.id) || hpPct < 0.999 || e.built < 1);
         // file de production
-        if (e.queue && e.queue.length > 0) {
+        if (!this.focus && e.owner===1 && e.queue && e.queue.length > 0) {
           const job = e.queue[0];
           const pct = 1 - job.timeLeft / job.total;
           rec.queueBar.group.visible = true;
           rec.queueBar.fill.scale.x = rec.queueBar.width * Math.max(0, Math.min(1, pct));
-          rec.queueBar.group.quaternion.copy(camQ);
+          rec.queueBar.group.quaternion.copy(rec.group.quaternion).invert().multiply(camQ);
+        rec.queueBar.fill.position.x=(rec.queueBar.fill.scale.x-rec.queueBar.width)*.5;
         } else {
           rec.queueBar.group.visible = false;
         }
-        // visibilité fog pour les bâtiments ennemis : visibles si explorés (memorisés)
-        if (e.owner !== 1) {
-          const ts = game.map.tileSize;
-          const tx = Math.floor(px / ts), tz = Math.floor(pz / ts);
-          const explored = tx >= 0 && tz >= 0 && tx < game.map.w && tz < game.map.h && game.fog.explored[tz * game.map.w + tx];
-          rec.group.visible = !!explored;
-        }
+        if (e.owner !== 1) rec.group.visible = inSight(game,px,pz);
       }
     }
 
@@ -482,6 +516,8 @@ export class EntityRenderer {
       const targetAlt = altAt(game.map, e.tx, e.tz);
       const y = e.alt0 + (targetAlt - e.alt0) * k + Math.sin(k * Math.PI) * (e.arc || 0);
       p.mesh.position.set(e.x, y + 0.4, e.z);
+      const tx=Math.floor(e.x/game.map.tileSize),tz=Math.floor(e.z/game.map.tileSize);
+      p.mesh.visible=tx>=0 && tz>=0 && tx<game.map.w && tz<game.map.h && !!game.fog.visible[tz*game.map.w+tx];
       // orientation selon la vélocité
       const dx = e.x - p.prev.x, dz = e.z - p.prev.z;
       if (dx * dx + dz * dz > 0.0001) {
@@ -497,13 +533,26 @@ export class EntityRenderer {
     // cadavres : chute + fondu
     for (let i = this.corpses.length - 1; i >= 0; i--) {
       const c = this.corpses[i];
+      c.group.visible=inSight(game,c.group.position.x,c.group.position.z);
       c.life -= dt;
-      c.fall = Math.min(1, c.fall + dt * 3);
-      c.group.rotation.z = c.fall * Math.PI * 0.45;
-      const op = Math.max(0, c.life / c.maxLife);
-      setOpacity(c.group, op);
+      if(c.pose){
+        const p=c.pose, t=c.fall=Math.min(1,c.fall+dt*1.52);
+        const sink=Math.max(0,1-c.life);
+        const fall=t*t*(3-2*t);
+        c.group.position.y=c.alt+fall*(p.mount?.52:.22)-sink*.63;
+        c.group.rotation.z=c.dir*(1.55*fall+.13*Math.sin(t*4*Math.PI)*t);
+        c.group.rotation.x=-.24*Math.sin(t*Math.PI);
+        if(p.chest){
+          p.chest.rotation.x+=dt*(1-t)*1.67;
+          if(!p.mount)for(const l of p.feet){
+            l.shin.rotation.x+=dt*(1-t)*1.85;
+            l.leg.rotation.x-=dt*(1-t)*(l.s<0?1.27:2.55);
+          }
+        }
+      } else setOpacity(c.group,Math.max(0,c.life/c.maxLife));
       if (c.life <= 0) {
         this.group.remove(c.group);
+        c.group.traverse(o=>{if(o.isSkinnedMesh){o.geometry.dispose();o.skeleton.dispose();o.material.dispose();}});
         this.corpses.splice(i, 1);
       }
     }
@@ -525,7 +574,7 @@ export class EntityRenderer {
   // déclenché par les events de sim
   onSwing(entityId) {
     const rec = this.meshes.get(entityId);
-    if (rec) rec.swingTimer = 0.25;
+    if (rec && !rec.group.userData.rig?.ownsSwingTimer) rec.swingTimer = 0.25;
   }
 
   // déclenché par l'event 'death' : fait apparaître le cadavre tout de suite
@@ -548,6 +597,8 @@ export class EntityRenderer {
   }
 
   dispose() {
+    // Projectiles may have left the scene before the last frame.
+    for (const style of Object.values(PROJECTILE_STYLE)) style.geo.dispose();
     this.scene.remove(this.group);
     this.meshes.clear();
     this.projectiles.clear();
@@ -565,7 +616,11 @@ function eachMaterial(group, fn) {
   });
 }
 
-const opacityCache = new WeakMap();
+function inSight(game,x,z) {
+  const {tileSize,w,h}=game.map;
+  const i=Math.floor(x/tileSize),j=Math.floor(z/tileSize);
+  return i>=0 && j>=0 && i<w && j<h && !!game.fog.visible[j*w+i];
+}
 function setOpacity(group, op) {
   eachMaterial(group, (m, o) => {
     if (op >= 0.999) {

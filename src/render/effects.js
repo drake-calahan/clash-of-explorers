@@ -211,14 +211,14 @@ export class ParticleSystem {
     }
   }
 
-  update(dt, camera) {
+  update(dt, camera, inSight) {
     // Mémorise la caméra pour spawn()/camDistance() (compensation KI-25).
     if (camera) this.viewCamera = camera;
     for (let i = this.active.length - 1; i >= 0; i--) {
       const p = this.active[i];
       p.life -= dt;
       p.age += dt;
-      if (p.life <= 0) {
+      if (p.life <= 0 || (inSight && !inSight(p.mesh.position))) {
         p.mesh.visible = false;
         this.pool.push(p.mesh);
         this.active.splice(i, 1);

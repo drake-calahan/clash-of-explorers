@@ -61,6 +61,31 @@ function makeCrossedQuads(w, h) {
   return g;
 }
 
+// Drooping skirts of needles share a single instanced, wind-driven canopy.
+function pineCrown(height,radius,base){
+  const points=[],uv=[],faces=[],n=13;
+  for(let tier=0;tier<5;tier++){
+    const offset=points.length/3,scale=1-tier*.165;
+    for(let row=0;row<4;row++)for(let j=0;j<=n;j++){
+      const random=hash01(tier*413+(j%n)*73+11);
+      const angle=2*Math.PI*j/n+tier*2.39;
+      const reach=radius*scale*[.42,1,.76,.035][row]*(.74+.39*random);
+      const y=base+height*(tier*.155+[.04,.015,.12,.38][row] + (row===1?(random-.5)*.11:0));
+      points.push(Math.cos(angle)*reach,y,Math.sin(angle)*reach);
+      uv.push(j/n,row/3);
+      if(row&&j){
+        const k=offset+row*(n+1)+j;
+        faces.push(k-n-2,k-1,k,k-n-2,k,k-n-1);
+      }
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geo.setIndex(faces);geo.computeVertexNormals();
+  return geo;
+}
+
 export function createTerrain(game, scene) {
   const map = game.map;
   const ts = map.tileSize;
@@ -74,6 +99,9 @@ export function createTerrain(game, scene) {
   const windTime = { value: 0 };
 
   // ---------- Textures procédurales ----------
+  const ground=new THREE.TextureLoader().load(globalThis.images?.biome||'assets/biome.png');
+  ground.colorSpace=THREE.SRGBColorSpace;
+  ground.anisotropy=8;
   const texGrass = canvasTex(grassTexture());
   const texDirt = canvasTex(dirtTexture());
   const texRock = canvasTex(rockTexture());
@@ -97,13 +125,13 @@ export function createTerrain(game, scene) {
   for (let tz = 0; tz < H; tz++) {
     for (let tx = 0; tx < W; tx++) {
       const i = tz * W + tx;
-      if (map.biome[i] === BIOME.WATER) { wetMap[i] = 1; continue; }
+      if (map.altitude[i] <= waterLevel) { wetMap[i] = 1; continue; }
       let wet = 0;
       for (let dz = -2; dz <= 2; dz++) {
         for (let dx = -2; dx <= 2; dx++) {
           const nx = tx + dx, nz = tz + dz;
           if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
-          if (map.biome[nz * W + nx] === BIOME.WATER) {
+          if (map.altitude[nz * W + nx] <= waterLevel) {
             const d = Math.max(Math.abs(dx), Math.abs(dz));
             wet = Math.max(wet, 1 - d / 3);
           }
@@ -193,6 +221,7 @@ export function createTerrain(game, scene) {
     vertexColors: true, roughness: 0.95, metalness: 0.0,
   });
   terrainMat.onBeforeCompile = (shader) => {
+    shader.uniforms.tPlate={value:ground};
     shader.uniforms.tGrass = { value: texGrass };
     shader.uniforms.tDirt = { value: texDirt };
     shader.uniforms.tRock = { value: texRock };
@@ -207,7 +236,7 @@ export function createTerrain(game, scene) {
       `#include <begin_vertex>
        vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     shader.fragmentShader = `
-      uniform sampler2D tGrass, tDirt, tRock, tSand, tBed, tSplatA, tSplatB;
+      uniform sampler2D tPlate,tGrass, tDirt, tRock, tSand, tBed, tSplatA, tSplatB;
       uniform vec2 uMapSize;
       uniform float uTexScale;
       varying vec3 vWPos;
@@ -216,6 +245,8 @@ export function createTerrain(game, scene) {
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
       `vec2 duv = vWPos.xz / uTexScale;
        vec2 suv = vWPos.xz / uMapSize;
+       vec2 bend=vec2(sin(vWPos.z*1.52)+.4*sin(vWPos.z*4.3),cos(vWPos.x*.62));
+       suv+=bend*.42/uMapSize;
        gSplA = texture2D(tSplatA, suv);
        gSplB = texture2D(tSplatB, suv);
        vec3 alb = texture2D(tGrass, duv).rgb * gSplA.r
@@ -223,8 +254,19 @@ export function createTerrain(game, scene) {
                 + texture2D(tRock, duv).rgb * gSplA.b
                 + texture2D(tSand, duv).rgb * gSplA.a
                 + texture2D(tBed, duv).rgb * gSplB.r;
+       vec2 uvRock=duv*.78+.015*bend;
+       vec2 uvDetail=.006+.487*abs(fract(uvRock*.5)*2.-1.);
+       vec3 lush=texture2D(tPlate,uvDetail+vec2(0.,.5)).rgb;
+       vec3 loam=texture2D(tPlate,uvDetail+.5).rgb;
+       vec3 scree=texture2D(tPlate,uvDetail+vec2(.5,0.)).rgb;
+       vec3 leaves=texture2D(tPlate,uvDetail).rgb;
+       float patches=smoothstep(.22,.91,sin(duv.x*2.7+sin(duv.y))*cos(duv.y*2.42));
+       vec3 soil=mix(lush*vec3(.69,.86,.92),loam,.19*patches+.56*gSplB.b);
+       vec3 strata=soil*gSplA.r+loam*gSplA.g+scree*(gSplA.b+gSplB.r)+mix(loam,scree,.43)*gSplA.a;
+       alb=mix(alb,mix(strata,leaves,gSplB.g*.6),.947);
        alb *= mix(vec3(1.0), vec3(0.80, 0.84, 0.72), gSplB.g); // sol de forêt assombri
-       alb *= 1.0 - 0.38 * gSplB.b;                            // humidité
+       alb *= 1.0 - 0.32 * gSplB.b;
+       alb *= mix(vec3(1.),vec3(.68,.89,1.04),gSplB.r);
        diffuseColor.rgb *= alb;`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>',
       `float roughnessFactor = roughness;
@@ -244,7 +286,7 @@ export function createTerrain(game, scene) {
   const waterGeo = new THREE.PlaneGeometry(mapMetersX, mapMetersZ, 1, 1);
   waterGeo.rotateX(-Math.PI / 2);
   const waterMat = new THREE.MeshStandardMaterial({
-    color: 0x1f6f7a, // teal saturé (look.json #235866, réévalué en revue)
+    color: 0x234854, // teal saturé (look.json #235866, réévalué en revue)
     transparent: true, opacity: 0.78,
     roughness: 0.22, metalness: 0.05,
     normalMap: texWaterNormal,
@@ -265,6 +307,7 @@ export function createTerrain(game, scene) {
   }
   const texHeight = dataTex(heightData, W, H);
   waterMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uFlow=windTime;
     shader.uniforms.tHeight = { value: texHeight };
     shader.uniforms.uMapSize = { value: new THREE.Vector2(mapMetersX, mapMetersZ) };
     shader.uniforms.uWaterLevel = { value: waterLevel };
@@ -276,14 +319,20 @@ export function createTerrain(game, scene) {
       uniform sampler2D tHeight;
       uniform vec2 uMapSize;
       uniform float uWaterLevel;
+      uniform float uFlow;
       varying vec3 vWPosW;
     ` + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
       `#include <map_fragment>
        float bedAlt = texture2D(tHeight, vWPosW.xz / uMapSize).r * 8.0;
        float wDepth = max(0.0, uWaterLevel - bedAlt);
-       diffuseColor.a *= clamp(0.42 + wDepth * 0.55, 0.42, 0.92);
-       diffuseColor.rgb *= mix(vec3(1.08, 1.10, 1.06), vec3(1.0), clamp(wDepth * 1.5, 0.0, 1.0));`);
+       vec2 p=vWPosW.xz;
+       vec2 flow=p+vec2(.21*sin(p.y*.93+uFlow*.36),.245*sin(1.43*p.x+p.y*.41-uFlow*.58));
+       float wave=sin(flow.y*9.+flow.x*1.6+uFlow*1.75+sin(flow.x*3.+uFlow*.65));
+       float glint=smoothstep(.8,1.,wave)*smoothstep(.4,.99,sin(flow.x*3.1-flow.y*1.7+uFlow*1.1));
+       glint*=.55+.45*sin(flow.x*.96+sin(flow.y*3.37)+uFlow*.44);
+       diffuseColor.a *= clamp(.36+wDepth*.51+glint*.2,.35,.92);
+       diffuseColor.rgb+=vec3(.028,.073,.088)+vec3(.32,.33,.31)*glint;`);
   };
   waterMat.customProgramCacheKey = () => 'water-depth-v2';
 
@@ -327,7 +376,7 @@ export function createTerrain(game, scene) {
       let foam = 0;
       const isFord = map.terrain && map.terrain[i] === TERRAIN.FORD;
       if (isFord) {
-        foam = 20; // rides légères sur le gué
+        foam = 6; // rides légères sur le gué
       } else if (alt <= waterLevel) {
         const d = shoreDist[i];
         foam = d <= 1 ? 130 : d === 2 ? 40 : 0; // écume bornée aux abords des rives
@@ -425,8 +474,7 @@ export function createTerrain(game, scene) {
   const trunkGeo = new THREE.CylinderGeometry(0.14, 0.26, 1.7, 6);
   trunkGeo.translate(0, 0.85, 0);
   const trunkMat = new THREE.MeshStandardMaterial({ map: texBark, roughness: 0.95 });
-  const foliageGeo = new THREE.ConeGeometry(0.95, 3.1, 8);
-  foliageGeo.translate(0, 2.45, 0);
+  const foliageGeo = pineCrown(3.1,1.08,.88);
   const foliageMat = applyWind(new THREE.MeshStandardMaterial({
     map: texFoliage, roughness: 0.9,
   }), 0.012, 'wind-foliage-resource');
@@ -560,7 +608,7 @@ export function createTerrain(game, scene) {
         const s = 0.8 + h1 * 0.5;
         const col = new THREE.Color().setHSL(0.26 + h2 * 0.05, 0.28 + h3 * 0.12, 0.38 + h1 * 0.14);
         forestPlacements.push({ x: cx + jx, y: alt, z: cz + jz, s, rot: h2 * Math.PI * 2, tile: i, color: col });
-      } else if (biome === BIOME.GRASS && h3 < 0.24 && alt > waterLevel + 0.05) {
+      } else if (biome === BIOME.GRASS && h3 < 0.62 && alt > waterLevel + 0.05) {
         const s = 0.8 + h1 * 0.7;
         const col = new THREE.Color().setHSL(0.22 + h2 * 0.06, 0.18, 0.75 + h3 * 0.13);
         grassPlacements.push({ x: cx + jx, y: alt, z: cz + jz, s, rot: h2 * Math.PI * 2, tile: i, color: col });
@@ -569,8 +617,8 @@ export function createTerrain(game, scene) {
         rockPlacements.push({ x: cx + jx, y: alt + 0.15 * s, z: cz + jz, s, sy: s * 0.7, rot: h2 * Math.PI * 2, tile: i });
       } else if (map.terrain && map.terrain[i] === TERRAIN.FORD && h3 < 0.45) {
         // pierres de gué : petites, à demi submergées, marquent le passage
-        const s = 0.30 + h1 * 0.30;
-        fordStonePlacements.push({ x: cx + jx * 0.6, y: alt + 0.04, z: cz + jz * 0.6, s, sy: s * 0.6, rot: h2 * Math.PI * 2, tile: i });
+        const s = 0.08 + h1*h1 * 0.27;
+        fordStonePlacements.push({ x: cx + jx, y: alt + 0.018, z: cz + jz, s, sy: s * 0.39, rot: h2 * Math.PI * 2, tile: i });
       }
     }
   }
@@ -579,8 +627,7 @@ export function createTerrain(game, scene) {
   const decoTrunkGeo = new THREE.CylinderGeometry(0.11, 0.20, 1.5, 5);
   decoTrunkGeo.translate(0, 0.75, 0);
   const decoTrunkMat = new THREE.MeshStandardMaterial({ map: texBark, color: 0x9a8a7a, roughness: 1 });
-  const decoFoliageGeo = new THREE.ConeGeometry(0.8, 2.9, 7);
-  decoFoliageGeo.translate(0, 2.15, 0);
+  const decoFoliageGeo = pineCrown(2.62,.89,.73);
   const decoFoliageMat = applyWind(new THREE.MeshStandardMaterial({
     map: texFoliage, roughness: 0.95,
   }), 0.010, 'wind-foliage-deco');
@@ -598,7 +645,7 @@ export function createTerrain(game, scene) {
   const decoRockGeo = new THREE.DodecahedronGeometry(1.0, 0);
   const decoRockMat = new THREE.MeshStandardMaterial({ map: texRock, roughness: 0.95 });
   buildDeco(decoRockGeo, decoRockMat, rockPlacements, { castShadow: true });
-  buildDeco(decoRockGeo, new THREE.MeshStandardMaterial({
+  buildDeco(new THREE.IcosahedronGeometry(1,1).scale(1,.78,.62), new THREE.MeshStandardMaterial({
     map: texRock, color: 0x8a9090, roughness: 0.6, // mouillées
   }), fordStonePlacements, { castShadow: false });
 
@@ -642,9 +689,9 @@ export function createTerrain(game, scene) {
   const fogTexture = dataTex(fogData, W, H);
   const fogGeo = geo.clone();
   const fpos = fogGeo.attributes.position;
-  for (let i = 0; i < fpos.count; i++) fpos.setY(i, fpos.getY(i) + 0.15);
+  for (let i = 0; i < fpos.count; i++) fpos.setY(i, Math.max(waterLevel+.09,fpos.getY(i)+.15));
   const fogMat = new THREE.MeshBasicMaterial({
-    map: fogTexture, transparent: true, depthWrite: false,
+    map: fogTexture, transparent: true, depthWrite: false,depthTest:true,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   });
   const fogMesh = new THREE.Mesh(fogGeo, fogMat);
@@ -691,6 +738,34 @@ export function createTerrain(game, scene) {
   }
   updateFog(game);
 
+  // Short-lived concentric wave fronts at moving contacts in shallow water.
+  const wake=new THREE.InstancedMesh(new THREE.RingGeometry(.87,1,36).rotateX(-Math.PI/2),
+    new THREE.MeshBasicMaterial({transparent:true,opacity:.27,color:0xbbd8d1,depthWrite:false}),80);
+  wake.frustumCulled=false;wake.renderOrder=4;group.add(wake);
+  let rings=[],last=new Map();
+  function waterSteps(time) {
+    for(const e of game.entities.values()){
+      if(e.type!=='unit'||e.dead||e.stealthActive)continue;
+      const i=Math.floor(e.z/ts)*W+Math.floor(e.x/ts);
+      if(!game.fog.visible[i]||map.terrain?.[i]!==TERRAIN.FORD)continue;
+      const q=last.get(e.id);
+      if(q && Math.hypot(e.x-q.x,e.z-q.z)<.87)continue;
+      const step={x:e.x,z:e.z,time};
+      rings.push(step);last.set(e.id,step);
+    }
+    for(const id of last.keys())if(!game.entities.has(id))last.delete(id);
+    rings=rings.filter(r=>time-r.time<.72 && game.fog.visible[Math.floor(r.z/ts)*W+Math.floor(r.x/ts)]).slice(-80);
+    wake.count=rings.length;
+    rings.forEach((r,i)=>{
+      const progress=(time-r.time)/.72;
+      dummy.rotation.set(0,0,0);
+      dummy.position.set(r.x,Math.max(altAt(map,r.x,r.z),water.position.y)+.024,r.z+.15*progress);
+      dummy.scale.set(.12+.57*progress,1,.13+.62*progress);
+      dummy.updateMatrix();
+      wake.setMatrixAt(i,dummy.matrix);
+    });
+    wake.instanceMatrix.needsUpdate=true;
+  }
   // ---------- Update frame ----------
   let t = 0;
   function update(dt) {
@@ -701,6 +776,7 @@ export function createTerrain(game, scene) {
     texWaterNormal.offset.y = (t * 0.009) % 1;
     water.position.y = waterLevel + Math.sin(t * 0.7) * 0.03;
     foamMat.opacity = 0.7 + Math.sin(t * 1.3) * 0.18;
+    waterSteps(t);
     updateDeer();
   }
 
@@ -708,6 +784,9 @@ export function createTerrain(game, scene) {
 
   return {
     group, terrainMesh, water, resourceMeshes, fogMesh,
+    // Textures injected by onBeforeCompile do not appear in material.map.
+    textures:[ground,texGrass,texDirt,texRock,texSand,texBed,texBark,texFoliage,
+      texBlade,texWaterNormal,texSplatA,texSplatB,texHeight],
     update, updateFog, hideNode, altitudeAt,
     nodeInstance,
   };

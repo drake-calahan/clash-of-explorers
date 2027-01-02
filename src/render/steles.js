@@ -30,25 +30,37 @@ export function createSteleMarkers(scene, game) {
     g.position.set(s.x, alt, s.z);
 
     // Menhir : pierre levée taillée (5 côtés), ~2,4 m
-    const menhir = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.52, 2.4, 5), stoneMat);
-    menhir.position.y = 1.2;
-    menhir.rotation.y = i * 1.3;
-    menhir.castShadow = true;
-    menhir.receiveShadow = true;
+    // A flat celestial dial keeps the capture point traversable in melee.
+    const menhir = new THREE.Mesh(new THREE.CylinderGeometry(1.48,1.64,.15,48),stoneMat);
+    menhir.position.y=.018;
+    menhir.receiveShadow=true;
     g.add(menhir);
-    // Chapelure sommitale
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.5, 5), stoneMat);
-    cap.position.y = 2.6;
-    cap.rotation.y = i * 1.3;
-    cap.castShadow = true;
-    g.add(cap);
-    // Anneau runique gravé (torus autour du menhir à 1,5 m)
-    const rune = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.05, 6, 16), runeMat.clone());
-    rune.position.y = 1.5;
-    rune.rotation.x = Math.PI / 2;
+    const brass=new THREE.MeshStandardMaterial({color:0xb38a51,metalness:.67,roughness:.36});
+    const slate=new THREE.MeshStandardMaterial({color:0x273340,roughness:.72});
+    menhir.material=slate;
+    for(const radius of [.37,.66,1.05,1.36,1.45]){
+      const circle=new THREE.Mesh(new THREE.TorusGeometry(radius,.017,6,64),brass);
+      circle.position.y=.105;circle.rotation.x=-Math.PI/2;g.add(circle);
+    }
+    const marks=new THREE.InstancedMesh(new THREE.BoxGeometry(.028,.022,.16),brass,48);
+    const marker=new THREE.Object3D();
+    for(let k=0;k<48;k++){
+      const a=k*Math.PI/24;
+      marker.position.set(1.19*Math.sin(a),.111,1.19*Math.cos(a));
+      marker.rotation.y=a; marker.scale.z=k%4?.52:1.55;marker.updateMatrix();
+      marks.setMatrixAt(k,marker.matrix);
+    }
+    g.add(marks);
+    const rune = new THREE.Mesh(new THREE.TorusGeometry(.89,.035,6,64),runeMat.clone());
+    rune.position.y=.114;
+    rune.rotation.x=Math.PI/2;
     g.add(rune);
+    for(let j=0;j<3;j++){
+      const a=j*2*Math.PI/3;
+      const moon=new THREE.Mesh(new THREE.CircleGeometry(.17,32),rune.material);
+      moon.rotation.x=-Math.PI/2; moon.position.set(.66*Math.sin(a),.124,.66*Math.cos(a));g.add(moon);
+    }
 
-    // Disque au sol (rayon 7 m) — visible seulement une fois éveillée
     const diskMat = new THREE.MeshBasicMaterial({
       color: OWNER_COLORS[0], transparent: true, opacity: 0.10,
       side: THREE.DoubleSide, depthWrite: false,
@@ -74,7 +86,8 @@ export function createSteleMarkers(scene, game) {
       color: OWNER_COLORS[0], transparent: true, opacity: 0.85,
       side: THREE.DoubleSide, depthWrite: false,
     });
-    const gauge = new THREE.Mesh(new THREE.RingGeometry(STELE_RADIUS - 0.55, STELE_RADIUS - 0.3, 48, 1, 0, 0.001), gaugeMat);
+    // One segment per capture tick. Draw range changes without reallocating GPU buffers.
+    const gauge = new THREE.Mesh(new THREE.RingGeometry(STELE_RADIUS - 0.46, STELE_RADIUS - 0.22, 100, 1, Math.PI/2), gaugeMat);
     gauge.rotation.x = -Math.PI / 2;
     gauge.position.y = 0.08;
     gauge.visible = false;
@@ -83,12 +96,12 @@ export function createSteleMarkers(scene, game) {
     // Bannière de propriété (petit étendard au sommet du menhir)
     const bannerMat = new THREE.MeshStandardMaterial({ color: OWNER_COLORS[0], side: THREE.DoubleSide, roughness: 0.9 });
     const banner = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.45), bannerMat);
-    banner.position.set(0.45, 2.9, 0);
+    banner.position.set(.45,2.38,-1.47);
     banner.visible = false;
     g.add(banner);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 5),
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.048, 2.68, 8),
       new THREE.MeshStandardMaterial({ color: 0x4a3f28, roughness: 0.9 }));
-    pole.position.set(0.1, 2.9, 0);
+    pole.position.set(.1,1.34,-1.47);
     pole.visible = false;
     g.add(pole);
 
@@ -109,7 +122,8 @@ export function updateSteleMarkers(markers, game, time) {
     const contested = st ? !!st.contested : false;
 
     m.disk.visible = awakened;
-    m.rim.visible = awakened;
+    m.rim.visible = true;
+    m.rim.material.opacity = awakened ? .66 : .31;
     m.gauge.visible = awakened && Math.abs(gauge) > 0.05;
     m.banner.visible = awakened && owner !== 0;
     m.pole.visible = awakened && owner !== 0;
@@ -122,10 +136,8 @@ export function updateSteleMarkers(markers, game, time) {
       m.rim.material.color.setHex(contested ? 0xd8d8d8 : col);
       // Jauge : arc de |gauge|/10 du cercle, couleur du camp qui mène
       const frac = Math.min(1, Math.abs(gauge) / 10);
-      m.gauge.geometry.dispose();
-      m.gauge.geometry = new THREE.RingGeometry(
-        STELE_RADIUS - 0.55, STELE_RADIUS - 0.3, 48, 1,
-        gauge >= 0 ? 0 : Math.PI, Math.max(0.001, frac * Math.PI));
+      const count = 6*Math.round(frac*100);
+      m.gauge.geometry.setDrawRange(gauge<0 ? 600-count : 0,count);
       m.gauge.material.color.setHex(leadCol);
       m.banner.material.color.setHex(col);
       // Rune : pulse si contestée, lueur douce sinon

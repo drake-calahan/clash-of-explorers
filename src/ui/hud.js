@@ -107,7 +107,7 @@ export class HUD {
     const idleBtn = document.getElementById('btn-idle-worker');
     if (idleBtn) {
       // keep the existing badge span (#idle-count.idle-badge), prepend the icon
-      idleBtn.insertAdjacentHTML('afterbegin', ICONS.idle);
+      if (!idleBtn.querySelector('svg')) idleBtn.insertAdjacentHTML('afterbegin', ICONS.idle);
       idleBtn.onclick = () => this.actions.onIdleWorker && this.actions.onIdleWorker();
     }
     const helpBtn = setIcon('btn-help', 'help');
@@ -234,8 +234,11 @@ export class HUD {
     const ic = (type === 'error' || type === 'warn') ? ICONS.warn : (type === 'good' ? ICONS.check : '');
     el.innerHTML = `${ic ? `<span class="msg-ic">${ic}</span>` : ''}<span class="msg-txt"></span>`;
     el.querySelector('.msg-txt').textContent = text;
-    this.messagesEl.appendChild(el);
-    while (this.messagesEl.children.length > 5) this.messagesEl.removeChild(this.messagesEl.firstChild);
+    this.messagesEl.prepend(el);
+    while (this.messagesEl.children.length > 1 &&
+      (this.messagesEl.children.length > 3 || this.messagesEl.scrollHeight > this.messagesEl.clientHeight)) {
+      this.messagesEl.lastChild.remove();
+    }
     setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.5s'; setTimeout(() => el.remove(), 500); }, duration * 1000);
   }
 
@@ -573,8 +576,27 @@ export class HUD {
     btn.addEventListener('mouseleave', () => this.tooltipEl.classList.add('hidden'));
   }
 
+  setMuted(muted) {
+    const button = document.getElementById('btn-mute');
+    button.innerHTML = muted ? ICONS.muted : ICONS.sound;
+    button.title = muted ? 'Réactiver le son (M)' : 'Couper le son (M)';
+    button.setAttribute('aria-label','Son coupé');
+    button.setAttribute('aria-pressed',String(muted));
+    button.classList.toggle('active',muted);
+  }
+
   destroy() {
+    for (const id of ['btn-pause','btn-mute','btn-quit','btn-idle-worker','btn-help','speed-indicator']) {
+      const el = document.getElementById(id);
+      if (el) el.onclick = null;
+    }
+    this.alertEl.onclick = null;
+    this.cmdPanel.replaceChildren();
+    this.selContent.replaceChildren();
     this.root.classList.add('hidden');
+    this.messagesEl.replaceChildren();
+    this.alertEl.classList.add('hidden');
+    this.placementEl.classList.add('hidden');
     this.tooltipEl.classList.add('hidden');
     const po = document.getElementById('pause-overlay');
     if (po) po.remove();

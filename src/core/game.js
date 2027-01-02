@@ -15,6 +15,8 @@ import { updateCombat } from './sim/combatTick.js';
 import { updateCharge } from './sim/charge.js';
 import { updateMorale } from './sim/morale.js';
 import { separationPass } from './sim/movement.js';
+import { execute } from './commands.js';
+import { deploy } from './front.js';
 import { updateAI } from './sim/ai.js';
 import {
   initConvergence, updateConvergence, convergenceVictory, tiebreakAt35Min, TIEBREAK_TIME,
@@ -63,11 +65,12 @@ function spawnStart(game, owner, spawn) {
   return anchor;
 }
 
-export function createGame({ seed, factions, playerFactionId, enemyFactionId, mapOpts = {} }) {
+export function createGame({ seed, factions, playerFactionId, enemyFactionId, mapOpts = {}, front = false, difficulty = 1 }) {
   resetIds();
   // Carte canonique M1 si mapOpts.mapData est fourni (JSON pré-chargé hors core),
   // sinon carte procédurale historique.
   const map = mapOpts.mapData ? loadMapM1(mapOpts.mapData) : generateMap(seed, mapOpts);
+  if (mapOpts.mapData && mapOpts.east) map.spawns.reverse();
   const game = {
     seed: String(seed),
     map,
@@ -110,6 +113,20 @@ export function createGame({ seed, factions, playerFactionId, enemyFactionId, ma
   spawnStart(game, 1, map.spawns[0]);
   spawnStart(game, 2, map.spawns[1]);
   initConvergence(game); // phase 5 : état des stèles / Convergence
+  const opening = front && game.convergence.steles.length === 3;
+  game.match = { front: opening, difficulty: [0,1,2].includes(difficulty) ? difficulty : 1 };
+  if (opening) {
+    const mid = game.convergence.steles[1];
+    for (const p of Object.values(game.players)) {
+      p.reserveAt = 25;
+      for (let i=0;i<3;i++) {
+        const unitIds = deploy(game,p,i,true);
+        const flank=map.spawns[p.id-1].x<mid.x?2:0;
+        const point=i===2?game.convergence.steles[flank]:mid;
+        execute(game,{type:'attackMove',unitIds,x:point.x,z:point.z},p.id);
+      }
+    }
+  }
   updateFog(game);
   emit(game, 'game_start', { seed: game.seed, map: { w: map.w, h: map.h } });
   return game;

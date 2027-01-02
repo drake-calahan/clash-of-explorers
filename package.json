@@ -1,12 +1,14 @@
 {
   "name": "clash-of-explorers",
-  "version": "0.1.0-mvp",
+  "version": "1.0.0-alpha.1",
   "description": "STR 3D tactique — monde fantasy, 4 factions asymétriques, solo + option LAN. Zéro dépendance, modules ES, Three.js vendorisé.",
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "lan": "set HOST=0.0.0.0&& node server.js",
-    "test": "node tests/run.mjs"
+    "portable": "node tools/portable.cjs",
+    "matrix": "node tests/front.mjs --matrix",
+    "test": "node tests/run.mjs && node tests/poses.mjs && node tests/audio.mjs && node tests/banks.mjs && node tests/foundation.mjs && node tests/tips.mjs"
   },
   "engines": { "node": ">=18" }
 }

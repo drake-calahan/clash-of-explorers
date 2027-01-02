@@ -44,10 +44,7 @@
 //   assombrit wb.material.color avec les dégâts — le clone protège le cache partagé
 //   ctx.mat (seule entorse au « matériaux via ctx.mat », documentée et sans effet de bord).
 //
-// Ancre MOBILE (mother_caravan, isAnchor && mobile) : entities.js applatit scale.y à
-//   0,35 quand e.packed. Le builder reste lisible dans les deux états (plateforme à
-//   roues + chameaux au sol) et le rig replie les étendards le long des mâts quand
-//   packed (lerp sur les transforms courants, sans état dédié) et fige les roues.
+// The platform retains its proportions. Wheel and camel motion follow travel.
 //
 // Matériaux : UNIQUEMENT via ctx.mat (cache partagé), couleurs en hex number
 //   (teamCol.getHex(), jamais l'objet Color — la clé de cache de mat() est string).
@@ -410,6 +407,7 @@ function horse(parent, x, yBase, z, rotY, M, coat, caparison) {
 // Chameau de bât : corps, bosse, encolure, tête sur pivot, jambes, queue sur pivot,
 // caparaçon violet à glands + bât (coffres latéraux). Retourne { group, head, tail }.
 function camel(parent, x, yBase, z, rotY, M) {
+  const legs=[];
   const g = grp(x, yBase, z, parent);
   g.rotation.y = rotY;
   bx(0.48, 0.52, 1.1, M.coat, 0, 1.0, 0, g);
@@ -422,7 +420,10 @@ function camel(parent, x, yBase, z, rotY, M) {
   bx(0.09, 0.08, 0.13, M.coat, 0, -0.03, 0.29, head);
   for (const sx of [-1, 1]) cn(0.022, 0.07, 4, M.coat, sx * 0.05, 0.1, 0, head);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    bx(0.085, 0.75, 0.085, M.coat, sx * 0.17, 0.375, sz * 0.4, g);
+    const hip=grp(sx*.17,.75,sz*.4,g);
+    bx(.085,.75,.085,M.coat,0,-.375,0,hip);
+    bx(.095,.06,.14,M.leather,0,-.72,.025,hip);
+    legs.push({hip,sx,sz});
   }
   const tail = grp(0, 1.02, -0.57, g);
   tube(0, 0, 0, 0, -0.3, -0.05, 0.02, M.coat, tail, 4);
@@ -436,7 +437,7 @@ function camel(parent, x, yBase, z, rotY, M) {
     bx(0.16, 0.28, 0.46, M.wood, sx * 0.33, 1.18, -0.1, g);
     bx(0.17, 0.05, 0.47, M.goldD, sx * 0.33, 1.3, -0.1, g);
   }
-  return { group: g, head, tail };
+  return { group: g, head, tail, legs };
 }
 // Mannequin d'entraînement en paille sur poteau (bras en croix).
 function dummy(parent, x, z, rotY, M) {
@@ -588,8 +589,7 @@ function griffinEmblem(M, s = 1) {
 // canopy violet nervuré à côtes dorées, valance ambre festonnée à perles,
 // plateforme à 4 roues à claustra doré + 2 chameaux de bât attelés à l'avant,
 // mâts à cordages et étendards teamCol, lanternes laiton, coffres, tapis.
-// État packed (scale.y 0,35 par entities.js) : lisible au sol ; le rig replie
-// les étendards le long des mâts et fige les roues.
+// Fold flags while moving.
 // =====================================================================
 export function buildMotherCaravan(ctx) {
   const { w = 8, d = 10 } = ctx;
@@ -601,7 +601,7 @@ export function buildMotherCaravan(ctx) {
   const camelZ = d * 0.36;
   for (const sx of [-1, 1]) {
     const c = camel(root, sx * w * 0.1, 0, camelZ, sx * 0.06, M);
-    parts.camels.push({ head: c.head, tail: c.tail, phase: sx > 0 ? 1.7 : 0.4 });
+    parts.camels.push({ head: c.head, tail: c.tail, legs:c.legs, phase: sx > 0 ? 1.7 : 0.4 });
   }
   for (const sx of [-1, 1]) {
     tube(sx * w * 0.07, 0.75, d * 0.19, sx * w * 0.1, 0.95, camelZ - 0.45, 0.03, M.rope, root, 4);
@@ -660,12 +660,19 @@ export function buildMotherCaravan(ctx) {
   cy(2.0, 2.1, 0.6, 10, M.violetD, 0, 0.3, 0, T);
   cyOpen(2.12, 2.12, 0.08, 10, M.goldD, 0, 0.56, 0, T);
   cyOpen(2.1, 2.35, 1.0, 10, M.violet, 0, 1.1, 0, T);
-  const dome = sp(2.5, M.violet, 0, 1.6, 0, T, 12);
+  const dome = sp(2.5, M.violetD, 0, 1.6, 0, T, 32);
   dome.scale.y = 0.55;
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    tube(Math.cos(a) * 2.45, 1.63, Math.sin(a) * 2.45, 0, 2.93, 0, 0.03, M.goldD, T, 4);
+  // Embroidered gores follow the actual ellipsoid instead of disappearing inside it.
+  for(let i=0;i<16;i++){
+    const arc=Math.PI/8;
+    const gore=new THREE.Mesh(new THREE.SphereGeometry(2.535,6,12,i*arc+.014,arc-.028,.13,1.39),i%4===0?M.team:M.violet);
+    gore.scale.y=.55;gore.position.y=1.6;gore.receiveShadow=true;T.add(gore);
+    const seam=tor(2.55,.021,M.gold,0,1.6,0,T,Math.PI/2);
+    seam.rotation.y=i*arc;seam.scale.y=.55;
+    const theta=i*arc+arc*.5;
+    sp(.076,M.pearl,2.36*Math.cos(theta),2.15,2.36*Math.sin(theta),T,7);
   }
+  for(const [r,y] of [[.62,2.96],[.82,2.91],[2.52,1.82]])tor(r,.044,M.gold,0,y,0,T).rotation.x=Math.PI/2;
   const domeRing = tor(2.47, 0.05, M.goldD, 0, 1.63, 0, T);
   domeRing.rotation.x = Math.PI / 2;
   for (let i = 0; i < 10; i++) {
@@ -693,6 +700,10 @@ export function buildMotherCaravan(ctx) {
     cn(0.035, 0.16, 4, M.gold, Math.cos(a) * 0.2, 3.98, Math.sin(a) * 0.2, T);
   }
   const pearl = sp(0.45, M.pearlGlow, 0, 4.4, 0, T, 12);
+  for(let i=0;i<3;i++){
+    const halo=tor(.58,.025,M.gold,0,4.4,0,T);
+    halo.rotation.y=i*Math.PI/3;
+  }
   parts.crystal = pearl;
   root.userData.crystal = pearl;
   // entrée face +Z : retrait, rideaux ambre drapés, swag, coussins
@@ -757,7 +768,7 @@ export function buildMotherCaravan(ctx) {
   // ---------- animation (sans état dédié : time + e.id + transforms courants) ----------
   function animate(rec, e, dt, time) {
     const idOff = ((e && e.id) || 0) * 0.37;
-    const packed = !!(e && e.packed);
+    const packed = (rec?.fold??Number(!!e?.packed))>.35;
     const k = Math.min(1, dt * 5);
     for (const f of parts.flags) {
       const targetRx = packed ? 1.25 : 0;
@@ -771,15 +782,20 @@ export function buildMotherCaravan(ctx) {
       f.cloth.scale.x += (targetSx - f.cloth.scale.x) * k;
       f.cloth.scale.y += (targetSy - f.cloth.scale.y) * k;
     }
-    if (!packed) {
-      for (const wp of parts.wheels) wp.rotation.x = time * 0.9 + idOff;
-    }
+    const travel=rec?.odometer||0, pace=rec?.rolling||0;
+    for (const wp of parts.wheels) wp.rotation.x=travel/.55;
     for (const l of parts.lanterns) {
       l.pivot.rotation.x = Math.sin(time * 1.5 + l.phase + idOff) * 0.07;
       l.pivot.rotation.z = Math.sin(time * 1.1 + l.phase * 1.4 + idOff) * 0.05;
     }
     for (const c of parts.camels) {
-      c.head.rotation.x = Math.sin(time * 1.1 + c.phase + idOff) * 0.08;
+      const step=travel*4.4+c.phase;
+      for(const {hip,sx,sz} of c.legs){
+        const cycle=step+(sx<0?Math.PI:0)+sz*.28;
+        hip.rotation.x=.39*pace*Math.sin(cycle);
+        hip.scale.y=1-.12*pace*Math.max(0,-Math.cos(cycle));
+      }
+      c.head.rotation.x = Math.sin(time * 1.1 + c.phase + idOff)*.08+.085*pace*Math.sin(step*2);
       c.tail.rotation.z = Math.sin(time * 1.7 + c.phase + idOff) * 0.25;
     }
     // la perle (ud.crystal) est animée par entities.js — ne pas la toucher ici.

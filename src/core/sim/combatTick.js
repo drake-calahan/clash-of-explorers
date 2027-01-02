@@ -191,15 +191,17 @@ function updateProjectiles(game, dt) {
     if (k >= 1) {
       // impact
       const src = game.entities.get(p.sourceId);
+      let directHit = false;
       if (!p.hit) {
         // Phase 5 : tir raté décalé latéralement de 1,5 m + rayon de la cible
         // (signe au RNG) — le point d'impact (et la zone éventuelle) suit.
         const tRadius = t ? (t.radius || (t.wM ? Math.max(t.wM, t.hM) / 2 : 0.4)) : 0.4;
         const off = missOffset(game.rng, p.tx - p.sx, p.tz - p.sz, tRadius);
         p.x += off.dx; p.z += off.dz;
-        emit(game, 'miss', { x: p.x, z: p.z });
+        emit(game, 'miss', { x: p.x, z: p.z, projectile: p.kind });
       } else if (t && !t.dead && dist(p.x, p.z, t.x, t.z) < p.radius + (t.radius || 0.5) + 0.5) {
-        applyDamage(game, t, p.dmg, src, { dmgType: p.dmgType });
+        directHit = true;
+        applyDamage(game, t, p.dmg, src, { dmgType: p.dmgType, projectile: p.kind });
       } else if (p.hit && !t) {
         // cible morte avant l'impact : le projectile touche le sol
       }
@@ -218,7 +220,7 @@ function updateProjectiles(game, dt) {
           if (zoneDmg > 0) applyDamage(game, v, zoneDmg, src, { dmgType: p.dmgType });
         }
       }
-      emit(game, 'impact', { x: p.x, z: p.z, kind: p.kind, splash: p.splash });
+      emit(game, 'impact', { x: p.x, z: p.z, kind: p.kind, splash: p.splash, directHit });
       p.dead = true;
       game.entities.delete(p.id);
     }

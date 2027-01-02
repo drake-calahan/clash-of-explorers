@@ -869,7 +869,7 @@ function arms(p,o){
  const spear=/spear|pikeman|bondir|conscript|lancer|camel_rider|heavy_knight|iron_guard|levy$|marshal|satrap|mandarin|warrior_monk/.test(id)
  const staff=/priest|volva|djinn|chaplain/.test(id)
  const axe=worker||J&&!/seaxman|valkyrie/.test(id)
- const w=p.weapon=pivot(p.arms[1].hand)
+ const w=p.weapon=pivot(id==='huskarl'?p.torso:p.arms[1].hand)
  if(id==='huskarl'||id==='berserkr'){
    p.style=id==='huskarl'?'dane':'twin'
    dane(w,id==='huskarl')
@@ -1167,5 +1167,6 @@ export function soldier(game,u,d,team){
  if(hero)torso.scale.setScalar(1.064)
  torso.scale.x*=mounted?.944:id==='berserkr'?.944:.845
  torso.scale.z*=.926
+ if(id==='huskarl')torso.scale.setScalar(.946)
  return bindSoldier(g,u.id)
 }
